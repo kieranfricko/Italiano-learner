@@ -2,6 +2,7 @@
 import {useState as state,useEffect,useMemo,useRef} from 'react'
 import {House,Layers,Gamepad2,ChartNoAxesColumn,Delete,LockKeyhole,Play,Target,Flame,Star,X,CloudCheck,RefreshCw,Settings2,CalendarDays,Volume2,ChevronLeft,ChevronRight,Check,ShieldCheck} from 'lucide-react'
 import {derive,levels,colors,acc,day,date,games} from './model'
+import {Connection} from './connection'
 import * as store from './store'
 import {Game,Library,Setup} from './play'
 import {Words,Manage,Editor,Detail} from './words'
@@ -73,7 +74,7 @@ function Settings({opts,open,close,all,attempts,records,tags,list}){
  }
  return <><h2>Settings</h2><label>Daily goal · words practiced</label><form className="row" onSubmit={e=>{e.preventDefault();store.add('settings',{goal:+goal});close()}}><input type="number" required min="1" max="9999" value={goal} onChange={e=>G(e.target.value)}/><button className="primary">Save</button></form>
  <label className="check"><input type="checkbox" checked={opts.motion} onChange={()=>store.add('settings',{motion:!opts.motion})}/>Smooth animations</label>
- {store.shared?<button className="wide" onClick={()=>store.sync()}><RefreshCw/>{store.status} · Sync now</button>:<p>Saved in this browser only. Export your data before clearing browser storage.</p>}
+ <Connection/>
  <button className="wide" onClick={()=>open({manage:true})}>Manage tags</button>
  <button className="wide" onClick={()=>open({bulk:true})}>Import vocabulary</button>
  <button className="wide" onClick={()=>download('vocabulary',{tags,words:all.map(({id,it,en,tags,added,fav})=>({id,it,en,tags,added,fav}))})}>Export vocabulary</button>
@@ -96,7 +97,7 @@ export default function Page(){
  function start(c){close();C(c);window.scrollTo(0,0)}
  if(!store.unlocked())return <Gate/>
  const props={...data,open,m,close,start,go}
- return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><small>{store.status}</small><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
+ return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
  <main className="site">{config?<Game config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<Library {...props}/>:<Stats {...props}/>}</div>}</main>
  {!config&&<nav>{tabs.map((t,j)=>{const Icon=icons[j];return <button key={t} className={tab===j?'active':''} onClick={()=>go(j)}><Icon/>{t}</button>})}</nav>}
  {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.game!==undefined?<Setup {...props}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}

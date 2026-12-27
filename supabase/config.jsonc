@@ -1,0 +1,16 @@
+{
+  "project_id": "Italiano-Learner",
+  "auth": {
+    "site_url": "https://fullcourtdirector.com",
+    "enable_signup": false,
+    "email": {"enabled": true}
+  },
+  "functions": {
+    "italiano-status": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/italiano-status/deno.json",
+      "entrypoint": "./functions/italiano-status/index.ts"
+    }
+  }
+}

@@ -1,47 +1,23 @@
-# Italiano Learner
+# Italiano Learner · Supabase update
 
-Unzip first. Upload the contents of the Italiano-Learner folder to the root of a GitHub repository. README.md and the docs, src and server folders should be at the top level. Choose one hosting option before practicing. These are separate installations with separate progress. This package includes 76 starter entries and no private account data.
+This build keeps GitHub Pages hosting and the existing browser database. The Supabase database and function have already been deployed. Do not rerun the migrations in the SQL editor.
 
-## Option 1 · GitHub Pages, no build needed
+## Finish account setup
 
-1. In your repository, open Settings → Pages.
-2. For Source choose Deploy from a branch. Choose main and /docs, then Save.
-3. Open the HTTPS link GitHub provides on the Pages screen. Create a four-digit PIN on first use in each browser. The app remembers it for 24 hours. Use the hosted link instead of double-clicking index.html.
-4. Visit Words → Bulk add to paste Italian | English pairs. Separate additional English meanings with commas. Click existing tags or explicitly create a new one.
+1. Open [Supabase Authentication settings](https://supabase.com/dashboard/project/vpamotcjlgvhcoulrvmv/auth/providers). Turn off **Allow new users to sign up** and save. Leave email sign-in on. Check [URL Configuration](https://supabase.com/dashboard/project/vpamotcjlgvhcoulrvmv/auth/url-configuration) and set Site URL to https://fullcourtdirector.com if needed. These settings are recorded in supabase/config.jsonc. The CLI configuration push did not run in the build workspace.
+2. In [Authentication → Users](https://supabase.com/dashboard/project/vpamotcjlgvhcoulrvmv/auth/users), choose Add user → Create new user. Use your email and a new, strong app password. Confirm the email address when creating your own user. Keep the password private. This is separate from your database password, Supabase dashboard login and four-digit device PIN.
+3. Back up any important data using the existing KF menu. Unzip the download, open the enclosed folder and drag its contents into the [repository upload page](https://github.com/kieranfricko/Italiano-learner/upload/main). Commit to main. Keep the existing docs/CNAME and Pages setting main → /docs. No changes are needed at Namecheap. No secrets or environment files belong on GitHub. The old Cloudflare server and wrangler files, if present, are unused.
+4. Wait for the GitHub Pages deployment to finish. Open https://fullcourtdirector.com in the original Mac browser. Refresh with Command + Shift + R if needed. Do not clear browser storage. Use your existing device PIN. Tap Set up sync or KF. Enter your new app login and confirm the merge. Wait for Synced. Use Check connection to test the signed-in status function.
+5. Repeat in Safari on your iPhone with the SAME app account. The PIN is local to each device. To test sync, favorite a word on one device and check the other. Refresh or tap Sync now if necessary.
 
-The site and starter vocabulary are public on standard GitHub Pages. The keypad is a local convenience lock. Anyone visiting from a different browser gets their own independent copy. Browser storage can be cleared or inspected. Export data in Settings before clearing it. There is no automatic sync in this version.
+## How data moves
 
-### Optional Namecheap domain for Pages
+Existing browser histories stay local until you explicitly approve a merge. The merge includes edits, deletions and resets. Before merging a second device, back up progress. Independent imports with the same spelling can create duplicates. Simultaneous edits follow server arrival order. The last saved setting wins. Use one tab at a time on each device. Let each device finish syncing before clearing browser data. Queued offline practice uploads on reconnect. Local data isn't encrypted by the PIN. Sign out stops cloud sync but leaves the device copy. Use your own devices only. The earlier ChatGPT-hosted version has separate data.
 
-Try your GitHub URL first. Verify your domain with GitHub, then enter fullcourtdirector.com under Settings → Pages → Custom domain. In Namecheap, open Domain List → Manage → Advanced DNS if Namecheap manages your DNS. Otherwise use the active DNS provider. If the domain already points to another live website, changing the root records will replace that destination. Preserve mail and unrelated records.
+The client sends immutable events using an authenticated database function. Row-level policies isolate accounts. Realtime sends change notifications. A periodic catch-up handles missed events. No private API key is required in the app. The config file in src/public-config.js contains only public connection values. Account login uses the Supabase SDK.
 
-Add four A records with host @, one for each of 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153. Remove conflicting apex web redirects or old web targets only when ready to switch. Optionally point www via CNAME to YOUR-USERNAME.github.io. Enable Enforce HTTPS once GitHub issues the certificate. Do not use these records for the sync option.
+## Development
 
-[GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Official domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+Use Node 22.14+ or Node 24. Run npm ci, npm run build and then python3 -m http.server 8080 --directory docs from the project folder. Open http://localhost:8080. Localhost has its own browser storage and calls the same live Supabase project if you sign in. GitHub Pages serves the prebuilt docs folder. Commit source and rebuilt docs together.
 
-## Option 2 · Shared Mac and iPhone progress
-
-Keep the repository on GitHub and deploy it to a Cloudflare Worker with D1. This option uses one shared database. Use a private repository and set up Cloudflare Access limited to your email for privacy. A four-digit PIN alone offers limited protection. Never put a real PIN in files you commit.
-
-From Terminal inside your unzipped folder with Node 22.14 or newer installed, run the following commands individually.
-
-    npm install
-    npx wrangler login
-    npx wrangler d1 create italiano-learner
-
-Copy the returned database ID into wrangler.toml in place of REPLACE_WITH_D1_DATABASE_ID. Keep the DB binding. Then run the following commands individually.
-
-    npx wrangler d1 execute italiano-learner --remote --file=server/schema.sql
-    npm run build:sync
-    npx wrangler deploy
-    npx wrangler secret put INITIAL_PIN
-
-Enter your chosen four digits only at the secret prompt. The server rejects requests until the secret is set. Run the schema command only once. Use the same deployed URL on both devices. Wait for Synced before switching devices. Review your access policy for all exposed hostnames. For later changes rebuild with npm run build:sync and run npx wrangler deploy again. For a custom domain follow [Workers custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). You can keep Namecheap as registrar.
-
-Each browser caches the app after a first online visit. For cloud mode, unlock online before working offline. Reconnect with the page open to sync queued updates. Simultaneous edits to the same field use the last update received. Use one tab per device. Local storage is not encrypted by the PIN.
-
-## Editing the app
-
-Edit src, then run npm install and npm run build to refresh the GitHub Pages files in docs. Commit the updated docs folder too. The cloud build goes to cloud instead. Keep starter categories and word order stable in src/model.js because IDs depend on them. You can also add vocabulary directly in the app.
-
-Score, mastery, tags and daily stats are derived from the event history. Deleted words are recoverable for 30 days. Resetting stats hides old records from calculations and is not a secure erase.
+Database migration filenames match hosted history. For future CLI work, run npx supabase login and npx supabase link --project-ref vpamotcjlgvhcoulrvmv on your Mac. Review npx supabase db push --dry-run --remote and npx supabase config diff before approving any future changes. Do not commit credentials. The server function source is in supabase/functions/italiano-status.

@@ -1,4 +1,4 @@
-const name='italiano-'+self.registration.scope
+const name='italiano-sync-v1-'+self.registration.scope
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(['./','./index.html','./app.js','./app.css','./icon.png','./costa.webp','./manifest.webmanifest','./favicon.svg'])

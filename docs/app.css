@@ -29,3 +29,6 @@ header>div{padding:14px 16px}.brand{font-size:1.16rem;gap:7px}.brand i{height:21
 @media(max-height:680px) and (max-width:650px){.coast{height:23svh}.keys{width:224px;gap:7px 20px}.keybox small{margin-top:12px}.keybox h1{margin-bottom:12px}.warning{height:23px}}
 @media(min-width:801px) and (max-width:960px){.art{width:54px;height:54px}.tile{padding:16px}.tile h2{font-size:1.4rem}}
 @media(max-width:390px){.tile{padding:11px;min-height:230px}.tile.t4{min-height:155px}.tile h2{font-size:1.14rem}.tile.t4 h2{font-size:1.62rem}.brand{font-size:1rem}.actions{gap:0}.actions button{padding:5px}.card{padding:13px}.filters select{padding-right:24px;background-position:right 6px center}.row{gap:7px}}
+.connection{background:#091628;border:1px solid var(--border);border-radius:16px;padding:16px;margin:14px 0}
+.connection h3{margin-top:0}.cloudStatus{background:none;color:var(--muted);font-size:.85rem;padding:4px!important}
+@media(max-width:380px){.cloudStatus{max-width:56px;font-size:.74rem}}

@@ -1,1 +1,20 @@
-{"name":"italiano-learner","private":true,"type":"module","scripts":{"build":"node build.mjs","build:sync":"node build.mjs --sync"},"dependencies":{"react":"19.2.6","react-dom":"19.2.6","lucide-react":"1.31.0"},"devDependencies":{"esbuild":"0.28.0","wrangler":"4.92.0"}}
+{
+  "name": "italiano-learner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:sync": "node build.mjs --sync"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "lucide-react": "1.31.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.0",
+    "supabase": "3.8.0",
+    "wrangler": "4.92.0"
+  }
+}
