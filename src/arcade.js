@@ -2,14 +2,17 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 15:{description:'Steer to the Italian translation',minimum:2,xp:4,board:'Most apples',help:'Swipe or use arrow keys. Eat the right Italian label to grow. Walls wrap around. Wrong answers and hitting your tail cost a life. Three lives per run. Single words up to 12 letters.'},
+ 16:{description:'Daily word puzzle'},
+ 17:{description:'Daily word search',board:'Fastest solve'},
  13:{description:'Earn the last 10%'},
  14:{description:'Defend a Leggenda word'},
  0:{description:'Beat the clock in 60 seconds',minimum:4,xp:4,board:'Highest score',reverse:true},
  1:{description:'Race to match all 10 pairs',minimum:10,xp:1,board:'Fastest time'},
  3:{description:'Keep your three hearts alive',minimum:4,xp:4,board:'Highest score',reverse:true},
  4:{description:'Clear up to 100 words. Misses return.',minimum:1,xp:4,reverse:true},
- 5:{description:'Type the Italian translation',minimum:1,xp:8},
- 6:{description:'Rebuild the Italian word or phrase',minimum:1,xp:5},
+ 5:{description:'Type 10 correct translations',minimum:1,xp:8},
+ 6:{description:'Rebuild 10 words or phrases',minimum:1,xp:5},
  8:{description:'Pick from six before the word lands',minimum:6,xp:4,board:'Most words cleared',reverse:true},
  9:{description:'Race a 20-second fuse',minimum:4,xp:4,board:'Most defused',reverse:true,
     help:'Start with 20 seconds. Correct answers add 3 seconds. Misses cost 5 seconds. Every 10 correct answers, the bonus drops by half a second, down to 1 second.'},
@@ -86,9 +89,9 @@ export function timer(ms){
  const tenths=Math.floor(Math.max(0,ms)/100)
  return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+'.'+tenths%10
 }
-export const lowerWins=i=>i===1||i===10
-export const metric=(i,r)=>i===1?duration(r):i===10?r.count:r.score
-export const display=(i,r)=>i===1?timer(duration(r)):i===10?r.count+' moves':i===11?r.score+' km':
+export const lowerWins=i=>i===1||i===17||i===10
+export const metric=(i,r)=>i===1||i===17?duration(r):i===10?r.count:r.score
+export const display=(i,r)=>i===16?(r.win?r.moves.length+' / 6':'Unsolved'):i===1||i===17?timer(duration(r)):i===10?r.count+' moves':i===11?r.score+' km':
  (i===8||i===12)?r.score+(r.score===1?' word':' words'):String(r.score)
 export function topFive(records,i){
  const value=r=>metric(i,r)*(lowerWins(i)?1:-1)

@@ -82,6 +82,9 @@ export function badgeSeries({attempts,records}){
   ['Perfect recall','Finish Memory in at most',best(10)?.count??null,[40,28,20,16,12],10,' moves',true],
   ['Autostrada','Drive in one Traffic run',score(11),[3,10,20,35,50],11,' km'],
   ['Eagle eye','Reach a Quick Peek streak of',score(12),[2,5,10,20,35],12],
+  ['Snake charmer','Eat correct apples in one run',score(15),[5,10,20,35,50],15],
+  ['Every day','Finish daily word puzzles',records.filter(r=>r.game===games[16]).length,[1,7,15,30,100],16],
+  ['Word hunter','Complete daily word searches',records.filter(r=>r.game===games[17]).length,[1,7,15,30,100],17],
   ['Final ten','Pass La Prova with different words',victories(13),[1,5,20,50,100],13],
   ['Hall of gold','Defend different Leggenda words',victories(14),[1,5,10,25,50],14]
  ]

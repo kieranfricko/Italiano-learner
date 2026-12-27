@@ -85,6 +85,7 @@ export function TrialSetup({m,all,tags,start}){
  }
  return <section className="trial-setup">
   <h2>{defense?<Shield/>:<Crown/>}{games[i]}</h2>
+  <button className="wide gold-button" disabled={!eligible.length} onClick={launch}><Play/>Play game</button>
   <p>{defense?'Defend each word 30 days after reaching Leggenda. Win all three challenges to earn a permanent trophy. One or more misses send that word back to 90%.':
    'Regular games take you to 90%. Pass all three challenges to reach 95%, then pass again at least 24 hours later for 100% and Leggenda. Each miss costs 2 points instead.'}</p>
   <div className="trial-note">{defense?'Build first, then translate both ways in four seconds each.':'Translate both ways in five seconds each, then build the Italian word.'} Choose from eight answers. The letter challenge is untimed.</div>
@@ -98,7 +99,7 @@ export function TrialSetup({m,all,tags,start}){
   {!ready.length&&!waiting.length&&<p>{defense?'Reach 100% in La Prova to start the 30-day wait.':'Get a word to 90% in any regular game to qualify.'}</p>}
   <small>Up to five words per run. Wrong choices come from your full collection, favoring shared tags.</small>
   {error&&<p role="alert" className="bad">{error}</p>}
-  <button className="wide gold-button" disabled={!eligible.length} onClick={launch}><Play/>Enter {games[i]}</button>
+
  </section>
 }
 
