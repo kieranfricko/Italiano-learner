@@ -40,7 +40,7 @@ function Home({all,opts,attempts,open,go}){
  if(!today)past.setDate(past.getDate()-1)
  while(days[day(past)]){streak++;past.setDate(past.getDate()-1)}
  return <><h1>{hour<13?'Buongiorno':hour<18?'Buon pomeriggio':'Buonasera'}, Kieran!</h1>
- <section className="hero"><h3><Target/>Daily progress</h3><h1>{today} <span>/ {opts.goal}</span></h1><p>Words practiced today</p><progress value={Math.min(today,opts.goal)} max={opts.goal}/><button className="primary" onClick={()=>open({game:0})}><Play fill="currentColor"/>Quick play</button></section>
+ <section className="hero"><h3><Target/>Daily progress</h3><h1>{today} <span>/ {opts.goal}</span></h1><p>Words practiced today</p><progress value={Math.min(today,opts.goal)} max={opts.goal}/><button className="primary" onClick={()=>open(all.length?{game:0}:{bulk:true})}><Play fill="currentColor"/>{all.length?"Quick play":"Add vocabulary"}</button></section>
  <div className="summary">{[['Words',all.length,1],['Accuracy',acc(attempts),3],['Day streak',streak,0]].map(([k,v,t])=><button key={k} onClick={()=>t?go(t):document.querySelector('#calendar').scrollIntoView({behavior:opts.motion?'smooth':'instant'})}><strong>{v}</strong>{k}</button>)}</div>
  <div className="grid"><section className="card"><h2>Vocabulary mastery</h2>
  <div className="bar">{levels.map((l,j)=><div key={l} style={{background:colors[j],flex:all.filter(w=>w.level===j).length}}/>)}</div>

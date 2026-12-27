@@ -8,15 +8,7 @@ export const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE')
 export const date=t=>t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Never'
 export const acc=a=>a.length?Math.round(100*a.filter(t=>t.ok).length/a.length)+'%':'—'
 export const uid=()=>crypto.randomUUID()
-const starter={
- Family:'la famiglia|family;il fratello|brother;la sorella|sister;il padre|father;la madre|mother;il figlio|son;la figlia|daughter;il nonno|grandfather;la nonna|grandmother;i genitori|parents',
- Food:'la fame|hunger;il pane|bread;la cucina|kitchen, cuisine;il latte|milk;il formaggio|cheese;la mela|apple;la pasta|pasta;il pesce|fish;l’acqua|water;il pollo|chicken',
- Verbs:'essere|to be;avere|to have;fare|to do, to make;leggere|to read;scrivere|to write;mangiare|to eat;bere|to drink;uscire|to go out;studiare|to study;prendere|to take, to get;parlare|to speak, to talk;andare|to go;abitare|to live;capire|to understand;lavorare|to work;dormire|to sleep',
- Phrases:'Ho fame|I am hungry, I’m hungry;Come stai?|How are you?;Buongiorno|Good morning, Good day;A presto|See you soon;Mi chiamo|My name is;Per favore|Please;Grazie|Thank you, Thanks;Di niente|You’re welcome;Va bene|Okay, All right;Non lo so|I don’t know',
- Places:'la casa|house, home;la scuola|school;la città|city;il museo|museum;il mare|sea;la strada|street, road;il negozio|shop, store;la stazione|station;l’università|university;la piazza|square',
- Adjectives:'grande|big, large;piccolo|small, little;bello|beautiful, handsome;difficile|difficult, hard;facile|easy;felice|happy;buono|good;nuovo|new;interessante|interesting;italiano|Italian',
- Adverbs:'sempre|always;mai|never;oggi|today;domani|tomorrow;ieri|yesterday;spesso|often;bene|well;qui|here;lì|there;adesso|now'
-}
+const defaultTags=['Family','Food','Verbs','Phrases','Places','Adjectives','Adverbs']
 export function measure(attempts){
  let n=0,total=0
  for(const a of attempts){const w=({Match:.75,Flashcards:.75,'Spell it':2,Scramble:1.25,Listen:1.25})[a.game]||1;total+=w;if(a.ok)n+=w}
@@ -25,13 +17,14 @@ export function measure(attempts){
 }
 export function derive(events){
  const words={},tags={},records=[],opts={goal:20,motion:true}
- const start=events.find(e=>e.type==='start')?.at||Date.now()
- Object.entries(starter).forEach(([tag,list],j)=>{
- tags[tag]={name:tag,color:palette[j]}
- list.split(';').forEach((row,i)=>{const [it,en]=row.split('|'),id=tag+i;words[id]={id,it,en,tags:[tag],added:start,attempts:[]}})
- })
+ defaultTags.forEach((name,j)=>{tags[name]={name,color:palette[j]}})
+ // Recover saved edits to former built-ins, including attempts before their first edit.
+ // A favorite, deletion or practice event by itself must never recreate a sample.
+ for(const {type,data,at} of events)if(type==='words')for(const w of data){
+  if(w.it&&w.en&&!words[w.id])words[w.id]={id:w.id,attempts:[],added:at,tags:[]}
+ }
  for(const {type,data:d,at} of events){
- if(type==='words')for(const w of d)words[w.id]={attempts:[],added:at,...words[w.id],...w}
+ if(type==='words')for(const w of d)if(words[w.id])Object.assign(words[w.id],w)
  if(type==='tag')tags[d.id]=d
  if(type==='settings')Object.assign(opts,d)
  if(type==='attempt'&&words[d.word])words[d.word].attempts.push({...d,at})

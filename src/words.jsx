@@ -71,5 +71,5 @@ export function Words({all,tags,open}){
  <div className="row spread"><span style={{color:colors[w.level]}}>{levels[w.level]} · {w.pct}%</span><div className="row actions"><button aria-label="Speak" onClick={()=>speak(w.it)}><Volume2/></button><button aria-label="Favorite" onClick={()=>add('words',[{id:w.id,fav:!w.fav}])}><Star fill={w.fav?'gold':'none'}/></button><button aria-label="Edit" onClick={()=>open({edit:true,id:w.id})}><Pencil/></button></div></div>
  <button className="pair" onClick={()=>open({detail:true,id:w.id})}><b>{w.it}</b><span>{w.en}</span></button>
  <Chips tags={tags} ids={w.tags}/><div className="row spread line"><small>Accuracy<br/>{acc(w.attempts)}</small><small>Added<br/>{date(w.added)}</small><small>Last practiced<br/>{date(w.attempts[0]?.at)}</small></div></article>)}</div>
- {!rows.length&&<p>No matching words. Try another filter.</p>}</>
+ {!rows.length&&<p>{all.length?'No matching words. Try another filter.':'Add your first word or use Bulk add to paste a list.'}</p>}</>
 }
