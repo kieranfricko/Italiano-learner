@@ -50,12 +50,14 @@ export function line(a,b,n){
  if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return []
  return Array.from({length:Math.max(Math.abs(dx),Math.abs(dy))+1},(_,j)=>a+j*(Math.sign(dx)+n*Math.sign(dy)))
 }
-export function clues(answer,guess){
+// Reserve exact matches first. Each remaining copy can color one more tile.
+export function gradeLetters(answer,guess){
  const bag=[...answer].filter((c,j)=>c!==guess[j])
- const exact=[],other=[]
- ;[...guess].forEach((c,j)=>{
-  if(answer[j]===c)exact.push(j)
-  else if(bag.includes(c)){other.push(c);bag.splice(bag.indexOf(c),1)}
+ return [...guess].map((c,j)=>{
+  if(answer[j]===c)return 3
+  const k=bag.indexOf(c)
+  if(k<0)return 1
+  bag.splice(k,1)
+  return 2
  })
- return {exact,other}
 }

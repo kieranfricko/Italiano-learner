@@ -1,9 +1,9 @@
 import {useEffect,useState,useRef} from 'react'
-import {ArrowLeft,Delete,Search,LetterText,Play,CheckCircle2} from 'lucide-react'
+import {CircleHelp,ArrowLeft,Delete,Search,LetterText,Play,CheckCircle2} from 'lucide-react'
 import {games,uid,regularDelta,day,date} from './model'
 import {timer,topFive} from './arcade'
 import {add} from './store'
-import {fold,poolFor,deckFor,line,clues,keyFor} from './puzzles'
+import {fold,poolFor,deckFor,line,gradeLetters,keyFor} from './puzzles'
 
 export function DailyCards({open,daily,today}){
  return <div className="dailies">{[16,17].map(i=>{
@@ -59,39 +59,100 @@ export function DailyGame({daily,today,config,all,exit,records}){
   add('record',{...r,moves,ms,seconds:Math.round(ms/1000),done:true,win,xp,count:moves.length,score:guess?win?7-moves.length:0:12})
   window.scrollTo(0,0)
  }
+ if(guess&&r.dailyKey===keyFor(i,today))return <Parola {...{r,move,exit,records}}/>
  return <div className="game daily-play">
  <div className="row spread game-top"><button onClick={exit}><ArrowLeft/>Games</button><b>{games[i]}</b></div>
  {r.dailyKey!==keyFor(i,today)?<p>A new puzzle is ready. Return to Games to play.</p>:r.done?<><section className="day-win"><small>{r.win?'BRAVISSIMO!':'TRY AGAIN TOMORROW'}</small>
- <h1>{guess?r.it:timer(r.ms)}</h1><b>{guess?r.en:'12 words found'}</b>
- <p>{guess?r.moves.length+' / 6 guesses · +'+r.xp+' XP':'Time only'} · Played today</p></section>
- <Summary {...{i,records}}/></>:guess?<Parola {...{r,move}}/>:<Cerca {...{r,move}}/>}</div>
+ <h1>{timer(r.ms)}</h1><b>12 words found</b>
+ <p>Time only · Played today</p></section>
+ <Summary {...{i,records}}/></>:<Cerca {...{r,move}}/>}</div>
 }
-function Parola({r,move}){
+const marks=['','absent','near','exact']
+const descriptions=['','no remaining match','wrong position','correct position']
+function Parola({r,move,exit,records}){
  const answer=fold(r.it),n=answer.length
- const [draft,D]=useState('')
- const hits=new Set()
- const rows=r.moves.map(g=>{
-  const {exact,other}=clues(answer,g)
-  exact.forEach(j=>hits.add(j))
-  return <div className="guess-line"><b>{g}</b><span>{exact.length} exact · {other.length?other.join(' ')+' misplaced':'none misplaced'}</span></div>
+ const [draft,D]=useState(''),[notice,N]=useState('')
+ const help=useRef(),timeout=useRef()
+ const initial=useRef(r.moves.length)
+ const [results,show]=useState(!!r.done)
+ const keyboard={}
+ const graded=r.moves.map(guess=>{
+  const values=gradeLetters(answer,guess)
+  values.forEach((v,j)=>keyboard[guess[j]]=Math.max(keyboard[guess[j]]||0,v))
+  return values
  })
- const hint=[...answer].map((_,j)=>j).slice(0,Math.floor(r.moves.length/2))
+ useEffect(()=>{
+  if(!r.done)return
+  const id=setTimeout(()=>show(true),window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:980)
+  return ()=>clearTimeout(id)
+ },[r.done])
+ useEffect(()=>{D('');N('')},[r.moves.length])
+ useEffect(()=>()=>clearTimeout(timeout.current),[])
  function key(k){
-  if(k==='Enter'){if(draft.length===n){move(draft);D('')}}
-  else if(k==='Backspace')D(draft.slice(0,-1))
-  else if(/^[A-Z]$/.test(fold(k))&&draft.length<n)D(draft+fold(k))
+  if(r.done||help.current?.open)return
+  N('')
+  if(k==='Enter'){
+   if(draft.length===n)move(draft)
+   else{
+    N('Enter all '+n+' letters')
+    clearTimeout(timeout.current)
+    timeout.current=setTimeout(()=>N(''),1300)
+   }
+  }else if(k==='Backspace')D(v=>v.slice(0,-1))
+  else if(/^[A-Z]$/.test(fold(k)))D(v=>v.length<n?v+fold(k):v)
  }
  useEffect(()=>{
-  const press=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(/^[A-Z]$/.test(fold(e.key))||['Enter','Backspace'].includes(e.key))){e.preventDefault();key(e.key)}}
-  window.addEventListener('keydown',press);return ()=>window.removeEventListener('keydown',press)
+  const press=e=>{
+   if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||help.current?.open||r.done)return
+   if(!/^[A-Z]$/.test(fold(e.key))&&!['Enter','Backspace'].includes(e.key))return
+   if(e.key==='Enter'&&e.target.matches?.('button:focus-visible')&&!e.target.closest('.pkeys'))return
+   e.preventDefault()
+   if(!e.repeat||e.key==='Backspace')key(e.key)
+  }
+  window.addEventListener('keydown',press)
+  return ()=>window.removeEventListener('keydown',press)
  })
- return <><small>{n} letters · Guess {r.moves.length+1} of 6</small>
- <div className="trail">{[...answer].map((c,j)=><b key={j} className={hits.has(j)?'hit':hint.includes(j)?'hint':''}>{hits.has(j)||hint.includes(j)?c:'·'}</b>)}</div>
- <small>Green locks in exact letters. Gold reveals a clue every two guesses.</small>
- <div className="guess-log">{rows.map((x,k)=><div key={k}>{x}</div>)}</div>
- <div className="trail draft">{[...answer].map((_,j)=><b key={j} className={j===draft.length?'cursor':''}>{draft[j]}</b>)}</div>
- <div className="keypad">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div key={row}>{[...row].map(c=><button key={c} onClick={()=>key(c)}>{c}</button>)}</div>)}
- <div><button aria-label="Delete letter" onClick={()=>key('Backspace')}><Delete/></button><button className="primary" disabled={draft.length!==n} onClick={()=>key('Enter')}>Guess</button></div></div></>
+ const rows=Array.from({length:6},(_,i)=>{
+  const active=i===r.moves.length&&!r.done
+  const text=r.moves[i]??(active?draft:'')
+  const reveal=graded[i]&&i>=initial.current
+  return <div className="prow" role="row" key={i} aria-label={'Guess '+(i+1)}>
+   {Array.from({length:n},(_,j)=>{
+    const mark=graded[i]?.[j]||0,letter=text[j]
+    return <b role="cell" key={j} aria-label={letter?letter+' '+descriptions[mark]:'Empty'}
+     className={['pcell',marks[mark],reveal?'reveal':'',!mark&&letter?'typed':''].join(' ')}
+     style={{'--delay':(j*380/(n-1))+'ms'}}>{letter}</b>
+   })}
+  </div>
+ })
+ return <section className={'parola'+(results?' pfinished':'')} style={{'--letters':n}}>
+  <div className="ptop">
+   <button onClick={exit} aria-label="Games"><ArrowLeft/></button>
+   <h1>Parola del Giorno</h1>
+   <button aria-label="How to play" onClick={()=>help.current.showModal()}><CircleHelp/></button>
+  </div>
+  <div className="pstage">
+   <div className="pboard" role="table" aria-label={n+' letters, six guesses'}>{rows}</div>
+   {notice&&<span role="status" className="pnotice">{notice}</span>}
+  </div>
+  {results?<div className="presult">
+   <section className="day-win"><small>{r.win?'BRAVISSIMO!':'TRY AGAIN TOMORROW'}</small>
+    <h2>{r.it}</h2><b>{r.en}</b><p>{r.moves.length} / 6 guesses · +{r.xp} XP · Played today</p></section>
+   <Summary i={16} records={records}/>
+  </div>:<div className="pkeys">{['QWERTYUIOP','ASDFGHJKL','+ZXCVBNM-'].map(row=>
+   <div key={row}>{[...row].map(c=>{
+    const k=c==='+'?'Enter':c==='-'?'Backspace':c
+    return <button key={c} disabled={!!r.done} aria-label={k==='Backspace'?'Delete letter':k}
+     className={k.length>1?'paction':marks[keyboard[c]||0]} onClick={()=>key(k)}>
+     {k==='Backspace'?<Delete/>:k}</button>
+   })}</div>)}</div>}
+  <dialog ref={help} className="phelp" onClick={e=>{if(e.target===help.current)help.current.close()}}>
+   <div className="inside"><h2>How to play</h2>
+   <p>Guess today’s {n}-letter Italian word in six tries. Tap Enter to check a row. Any letter combination works, and accents are optional.</p>
+   {['Right letter, right spot','Right letter, different spot','No matching copy left'].map((s,j)=><p className="row" key={s}><b className={'pcell '+marks[3-j]}>{'VIA'[j]}</b>{s}</p>)}
+   <button className="primary wide" onClick={()=>help.current.close()}>Got it</button></div>
+  </dialog>
+ </section>
 }
 function Cerca({r,move}){
  const {grid,size:n,targets,moves}=r
