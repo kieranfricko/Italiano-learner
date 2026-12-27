@@ -1,7 +1,7 @@
 'use client'
 import {useState as state,useEffect,useMemo,useRef} from 'react'
 import {House,Layers,Gamepad2,ChartNoAxesColumn,Delete,LockKeyhole,Play,Target,Flame,Star,X,CloudCheck,RefreshCw,Settings2,CalendarDays,ChevronLeft,ChevronRight,Check,ShieldCheck} from 'lucide-react'
-import {derive,levels,colors,acc,day,date,games} from './model'
+import {derive,levels,masteryStarts,colors,acc,day,date,games} from './model'
 import {Connection} from './connection'
 import * as store from './store'
 import {Stats} from './stats'
@@ -31,6 +31,42 @@ function Gate(){
  <small className="row"><ShieldCheck size={16}/>{store.shared?'Stays unlocked for 24 hours':'Device only · 24-hour unlock'}</small>
  </div></div></div></main>
 }
+function masteryRange(index){
+ if(index===0)return 'Not practiced yet'
+ const min=masteryStarts[index-1],next=masteryStarts[index]
+ return next==null?min+'% – 100%':min+'% to under '+next+'%'
+}
+function MasteryBreakdown({all}){
+ const [expanded,setExpanded]=state(null)
+ const total=all.length
+ const mean=total?Math.round(all.reduce((n,w)=>n+w.pct,0)*10/total)/10:0
+ const groups=levels.map((_,i)=>all.filter(w=>w.level===i))
+ const share=n=>total?Math.round(1000*n/total)/10+'%':'—'
+ return <section className="breakdown">
+  <h2 id="mastery-title">Vocabulary mastery</h2>
+  <div className="mastery-summary">
+   <div className="dial" style={{'--pct':mean+'%'}}><strong>{total?mean+'%':'—'}</strong></div>
+   <div><b>Average mastery</b><small>{total-groups[0].length} of {total} words practiced</small></div>
+  </div>
+  <p>{total?'Tap a level to see its words and their scores.':'Add words to see how your vocabulary is distributed.'}</p>
+  <div className="distribution columns"><span>Level &amp; score</span><span>Words</span><span>Share</span><span/></div>
+  {groups.map((words,i)=>{
+   const active=expanded===i
+   return <div key={i} className="level-group">
+    <button className="distribution" disabled={!words.length} aria-expanded={active}
+     onClick={()=>setExpanded(active?null:i)}>
+     <span><b style={{color:colors[i]}}>{levels[i]}</b><small>{masteryRange(i)}</small></span>
+     <span>{words.length}</span><strong>{share(words.length)}</strong><ChevronRight/>
+    </button>
+    {active&&<div className="level-words" role="region" aria-label={levels[i]+' words'} tabIndex={0}>
+     {words.slice().sort((a,b)=>b.pct-a.pct||a.it.localeCompare(b.it,'it')).map(w=>
+      <div key={w.id} className="row spread"><span>{w.it}<small>{w.en}</small></span><b>{w.pct}%</b></div>)}
+    </div>}
+   </div>
+  })}
+  <small>Share is the percentage of your vocabulary in each level. Percentages are rounded.</small>
+ </section>
+}
 function Home({all,opts,attempts,open,go}){
  const [offset,O]=state(0),now=new Date(),hour=now.getHours()
  const days={}
@@ -43,7 +79,7 @@ function Home({all,opts,attempts,open,go}){
  return <><h1>{hour<13?'Buongiorno':hour<18?'Buon pomeriggio':'Buonasera'}, Kieran!</h1>
  <section className="hero"><h3><Target/>Daily progress</h3><h1>{today} <span>/ {opts.goal}</span></h1><p>Words practiced today</p><progress value={Math.min(today,opts.goal)} max={opts.goal}/><button className="primary" onClick={()=>open(all.length?{game:0}:{bulk:true})}><Play fill="currentColor"/>{all.length?"Quick play":"Add vocabulary"}</button></section>
  <div className="summary">{[['Words',all.length,1],['Accuracy',acc(attempts),3],['Day streak',streak,0]].map(([k,v,t])=><button key={k} onClick={()=>t?go(t):document.querySelector('#calendar').scrollIntoView({behavior:opts.motion?'smooth':'instant'})}><strong>{v}</strong>{k}</button>)}</div>
- <div className="grid"><section className="card"><h2>Vocabulary mastery</h2>
+ <div className="grid"><section className="card mastery-card"><h2><button aria-haspopup="dialog" onClick={()=>open({mastery:true})}>Vocabulary mastery<ChevronRight/></button></h2>
  <div className="bar">{levels.map((l,j)=><div key={l} style={{background:colors[j],flex:all.filter(w=>w.level===j).length}}/>)}</div>
  {levels.map((l,j)=><div key={l} className="row spread mastery"><span style={{color:colors[j]}}>●　{l}</span><b>{all.filter(w=>w.level===j).length}</b></div>)}</section>
  <section className="card" id="calendar"><h2><Flame color="#ffac58"/>{streak} day streak</h2>
@@ -70,7 +106,7 @@ function Settings({opts,open,close,all,attempts,records,tags,list}){
 function Modal({m,close,children}){
  const ref=useRef()
  useEffect(()=>{ref.current.showModal();document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=''}},[])
- return <dialog ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div className="inside"><button className="close" aria-label="Close" onClick={close}><X/></button>{children}</div></dialog>
+ return <dialog aria-labelledby={m.mastery?'mastery-title':undefined} ref={ref} onCancel={close} onClick={e=>{if(e.target===ref.current)close()}}><div className="inside"><button className="close" aria-label="Close" onClick={close}><X/></button>{children}</div></dialog>
 }
 export default function Page(){
  const [rev,U]=state(0),[tab,T]=state(0),[m,open]=state(null),[config,C]=state(null)
@@ -83,6 +119,6 @@ export default function Page(){
  return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
  <main className="site">{config?<Game attempts={data.attempts} all={data.all} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<Library {...props}/>:<Stats {...props}/>}</div>}</main>
  {!config&&<nav>{tabs.map((t,j)=>{const Icon=icons[j];return <button key={t} className={tab===j?'active':''} onClick={()=>go(j)}><Icon/>{t}</button>})}</nav>}
- {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.game!==undefined?<Setup {...props}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
+ {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.mastery?<MasteryBreakdown all={data.all}/>:m.game!==undefined?<Setup {...props}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
  </div>
 }

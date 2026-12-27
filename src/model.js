@@ -1,5 +1,6 @@
 export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966','#aaff47','#9db4ff']
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Leggenda']
+export const masteryStarts=[0,20,40,60,80,95]
 export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff']
 export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek']
 export const norm=s=>s.normalize('NFC').trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ')
@@ -27,7 +28,7 @@ export function measure(attempts){
   pct=Math.min(100,Math.max(0,pct+a.delta))
   peak=Math.max(peak,pct)
  }
- return {pct,peak,level:attempts.length?1+[20,40,60,80,95].filter(v=>pct>=v).length:0}
+ return {pct,peak,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
 }
 export function derive(events){
  const words={},tags={},records=[],opts={goal:20,motion:true}

@@ -279,3 +279,41 @@ body{padding-top:env(safe-area-inset-top)}
  .mode-11 .route{flex-wrap:wrap}.mode-11 .route strong{flex-basis:100%}
  .mode-11 .steering{gap:4px}.mode-11 .steering button{font-size:.8rem}
 }
+
+/* Home mastery card and level breakdown */
+.mastery-card{position:relative}
+.mastery-card h2 button{padding:0;min-height:0;width:100%;justify-content:space-between;background:none;text-align:left;letter-spacing:inherit;font-weight:inherit;box-shadow:none;filter:none}
+.mastery-card h2 button:after{content:"";position:absolute;inset:0;border-radius:22px}
+.mastery-card h2 button:active{transform:none}
+.mastery-card h2 svg{color:var(--lime);margin:0}
+.mastery-card:focus-within{outline:2px solid var(--lime)}
+@media(hover:hover){.mastery-card:hover{border-color:#689774}}
+.breakdown{font-variant-numeric:tabular-nums}
+.breakdown h2{font-size:1.35rem}
+.mastery-summary{display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #28505a;border-radius:18px;background:linear-gradient(110deg,#164246,#10243c)}
+.mastery-summary .dial{width:74px}
+.mastery-summary .dial strong{font-size:1rem}
+.breakdown small{display:block;font-size:.82rem;font-weight:400;line-height:1.35}
+.breakdown p{font-size:.86rem}
+.distribution{display:grid;grid-template-columns:minmax(0,1fr) 53px 65px 18px;align-items:center;gap:5px;width:100%;text-align:right;background:none;border-radius:0;padding:10px 0;line-height:1.3}
+.distribution span:first-child{text-align:left}
+.distribution b{display:block;margin-bottom:2px}
+.distribution strong{color:#fff}
+.distribution svg{width:16px;height:16px;color:#b4c8df}
+.distribution[aria-expanded=true] svg{transform:rotate(90deg)}
+.distribution:disabled{opacity:1;cursor:default}
+.distribution:disabled svg{visibility:hidden}
+.distribution.columns{color:var(--muted);font-size:.82rem;font-weight:600;padding:3px 0 8px}
+.level-group{border-top:1px solid #30455f}
+.level-words{background:#09172a;border-radius:12px;max-height:31dvh;overflow:auto;padding:0 12px;margin-bottom:10px}
+.level-words>div{padding:9px 0;font-size:.95rem}
+.level-words>div+div{border-top:1px solid #21324c}
+.level-words b{color:var(--lime)}
+.breakdown>small{margin-top:10px}
+@media(max-width:420px){
+ .breakdown h2{font-size:1.14rem}
+ .breakdown small{font-size:.76rem}
+ .distribution{font-size:.92rem;grid-template-columns:minmax(0,1fr) 42px 55px 14px;gap:4px;padding:8px 0}
+ .distribution.columns{font-size:.75rem}
+ .mastery-card h2 button{font-size:1.3rem}
+}
