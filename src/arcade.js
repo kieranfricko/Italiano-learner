@@ -2,7 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
- 15:{description:'Steer to the Italian translation',minimum:2,xp:4,board:'Most apples',help:'Swipe or use arrow keys. Eat the right Italian label to grow. Walls wrap around. Wrong answers and hitting your tail cost a life. Three lives per run. Single words up to 12 letters.'},
+ 15:{description:'Steer to the Italian translation',minimum:2,xp:4,board:'Most apples',help:'Tap in a direction, swipe or use arrow keys. Eat the right Italian label to grow. Walls wrap around. Wrong answers and hitting your tail cost a life. Three lives per run. Single words up to 12 letters.'},
  16:{description:'Daily word puzzle'},
  17:{description:'Daily word search',board:'Fastest solve'},
  13:{description:'Earn the last 10%'},

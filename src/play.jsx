@@ -105,6 +105,12 @@ export function Game({config,exit,records,all,attempts}){
    next.deadline+=ok?bonus(score)*1000:-5000
    if(next.deadline<=at)return finish(next,at)
   }
+  if(i===15){
+   if(!next.lives)return finish(next)
+   const rest=deck.slice(1)
+   S({...next,deck:rest.length?rest:pick(pool,pool.length),asked:at})
+   return
+  }
   if(i===12&&!ok)return finish(next,at)
   if(i===1||i===10){
    if(next.score===rules[i].minimum)finish(next,at)
@@ -115,7 +121,7 @@ export function Game({config,exit,records,all,attempts}){
   let rest=deck.slice(1)
   if(!s.feedback.ok&&i===4)rest.push(w)
   if([5,6].includes(i)&&score>=10)return finish(s)
-  if(!rest.length&&[0,3,5,6,8,9,11,12,15].includes(i))rest=pick(pool,pool.length)
+  if(!rest.length&&[0,3,5,6,8,9,11,12].includes(i))rest=pick(pool,pool.length)
   if(!rest.length||!lives)return finish(s)
   S({...s,deck:rest,feedback:null,asked:Date.now()})
  }
@@ -126,7 +132,7 @@ export function Game({config,exit,records,all,attempts}){
  },[roundId,s.end,s.deadline])
  useEffect(()=>{
   if(!s.feedback||s.end)return
-  const t=setTimeout(advance,i===0||i===9?480:i===15?1050:s.feedback.skipped?480:s.feedback.typo?1400:s.feedback.ok?700:1600)
+  const t=setTimeout(advance,i===0||i===9?480:s.feedback.skipped?480:s.feedback.typo?1400:s.feedback.ok?700:1600)
   return ()=>clearTimeout(t)
  },[s.feedback,s.end])
  function retry(p,i2=i){

@@ -463,25 +463,17 @@ body{padding-top:env(safe-area-inset-top)}
  .dailies{grid-template-columns:1fr;gap:9px}.day-card{padding:12px 18px;gap:19px;border-radius:17px}.day-card strong{font-size:1.19rem}.day-card span{gap:2px}.day-card>svg{width:38px;height:38px}.day-card b{font-size:.82rem}
  .daily-play{margin-top:0}.daily-play>.game-top{padding-top:0}
 }
-.serpente{max-width:min(100%,64svh,560px);margin:auto;border-radius:18px;background:#548832;overflow:hidden;padding:0 9px 8px}
+.serpente{max-width:100%;margin:auto;border-radius:18px;background:#548832;overflow:hidden;padding:0 9px 8px}
 .snake-panel{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;background:#3b691d;margin:0 -9px 9px;gap:7px}
 .snake-panel strong{font-size:1.25rem;overflow-wrap:anywhere}.snake-panel b{white-space:nowrap}.snake-panel button{background:#254e1b;padding:9px}
-.field{position:relative;background:conic-gradient(#abd958 25%,#a2cf4c 0 50%,#abd958 0 75%,#a2cf4c 0) 0 0/15.38461538% 15.38461538%;isolation:isolate;overflow:hidden}
+.field{position:relative;background:conic-gradient(#abd958 25%,#a2cf4c 0 50%,#abd958 0 75%,#a2cf4c 0) 0 0/calc(200% / var(--cells)) calc(200% / var(--cells));isolation:isolate;overflow:hidden}
 .field>*{pointer-events:none;position:absolute}
-.segment{width:7.69231%;height:7.69231%;background:#356add;border-radius:32%;box-shadow:0 .6cqw 0 #0003;scale:1.04}
-.segment.face{z-index:1;border-radius:38% 60% 60% 38%;scale:1.2;background:#427cf5}
-.face i{position:absolute;width:38%;height:38%;border-radius:50%;left:38%;top:5%;background:radial-gradient(circle at 70% 50%,#10285a 35%,white 40%)}
-.face i+i{top:56%}
-.fruit{width:38.46154%;height:7.69231%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(#ec5033,#b42115);border-radius:4cqw;box-shadow:inset 0 .6cqw #ff9b6877,0 .6cqw #69310244;text-shadow:0 1px 2px #55000077}
+.fruit{width:calc(500% / var(--cells));height:calc(100% / var(--cells));display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(#ec5033,#b42115);border-radius:4cqw;box-shadow:inset 0 .6cqw #ff9b6877,0 .6cqw #69310244;text-shadow:0 1px 2px #55000077}
 .fruit:before{content:'';position:absolute;top:-1.5cqw;left:50%;width:3.3cqw;height:1.8cqw;background:#207f29;border-radius:100% 0;rotate:-9deg}
 .snake-caption{color:white;font-weight:600;font-size:.83rem;padding-top:8px}
 .snake-tip{left:50%;top:50%;translate:-50% -50%;border-radius:14px;background:#122b19ce;color:white;padding:10px 16px;font-weight:bold;white-space:nowrap;z-index:2}
 .snake-tip{top:19%;font-size:.93rem}
-.segment{border-radius:45%;box-shadow:0 .6cqw 0 #0002;scale:1.1}
-.field .segment:nth-child(2){border-radius:24%}
 @media(max-height:730px){.hunt{width:min(100%,48svh);margin:auto}.targets{margin:11px 0;gap:4px}.targets span{padding:4px 1px}.hunt-head{padding:0 0 6px}}
-.field .link-body{width:7.69231%;height:7.69231%;background:#356add;border-radius:12%}
-.field .segment:not(.face){scale:1;border-radius:50%;box-shadow:none}
 
 /* Parola del Giorno */
 body:has(.parola) header{display:none}
@@ -520,3 +512,17 @@ body:has(.parola) header{display:none}
 .presult{width:100%;max-width:455px;padding-bottom:28px}
 .presult h2{font-size:2rem;margin:6px 0;color:#89f3c7}
 @media(prefers-reduced-motion:reduce){.parola .pcell{animation:none}}
+
+body:has(.mode-15) header{display:none}
+.site:has(.mode-15){padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+.mode-15.playing{max-width:min(740px,calc(100svh - 212px));margin:0 auto}
+.mode-15 .game-top{padding:4px 7px 7px}
+.mode-15 .game-count{margin:7px 0}
+.field canvas{inset:0;width:100%;height:100%}
+.field{cursor:crosshair}
+.snake-caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:650px){
+ .mode-15.playing{max-width:100%}
+ .serpente{padding-inline:5px}
+ .snake-panel{margin-inline:-5px}
+}
