@@ -1,12 +1,13 @@
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
-import {X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,Delete,ArrowLeft,Minus} from 'lucide-react'
-import {levels,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
-import {rules,blitzMs,dropMs,clean,checkTyped,mixedLetters,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
+import {Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
+import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
+import {Scramble} from './scramble'
 import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Traffic,Peek,Fuse} from './modes'
-export const icons={0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,11:CarFront,12:Eye}
+export const icons={0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,11:CarFront,12:Eye,13:Crown,14:Shield}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">
@@ -39,6 +40,7 @@ export function Setup({m,all,tags,start,records}){
  <p>{description} · <b className="lime">+{xp} XP per {[1,10].includes(i)?'pair':'correct answer'}</b>
  {i!==5&&<> · <b className="bad">−{xp/2} for a miss</b></>}</p>
  {rules[i].help&&<p>{rules[i].help}</p>}
+ <small>Regular games build mastery up to 90%. La Prova unlocks the final 10%.</small>
  {i===5&&<p>One typo is OK. Other misses stay in this round’s transcript and won’t change your word stats or XP.</p>}
  {board&&<details className="score-preview"><summary><Trophy size={18}/> Top 5 · {board}</summary><Board {...{i,records}}/></details>}
  <h3>Choose tags</h3><div className="chips"><button className={!selected.length?'on':''} onClick={()=>set([])}>All words</button>
@@ -88,8 +90,8 @@ export function Game({config,exit,records,all,attempts}){
   if(i===8&&at>=s.asked+dropMs){ok=false;given='Time ran out'}
   const ignored=i===5&&!ok
   const direction=[1,10].includes(i)?'pair':i===5?'written':rev||i===6?'en-it':'it-en'
-  const delta=xpChange(i,ok)
-  const a={word:word.id,game,ok,delta,direction,roundId,weightXP:rules[i].xp}
+  const delta=regularDelta(all.find(v=>v.id===word.id)??word,xpChange(i,ok))
+  const a={word:word.id,game,ok,regular:true,delta,direction,roundId,weightXP:rules[i].xp}
   const history=all.find(x=>x.id===word.id)?.attempts??word.attempts
   const before=measure(history).level,after=ignored?before:measure([...history,{...a,at}]).level
   if(!ignored)add('attempt',a)
@@ -248,53 +250,4 @@ function Falling({prompt,asked,done,expired}){
    <h1 ref={token} className="falling-word">{prompt}</h1>
   </div>
  </section>
-}
-function Scramble({word,done,submit}){
- const source=[...word.normalize('NFC')]
- const [bank,setBank]=useState(()=>mixedLetters(source.filter(isLetter)))
- const [picks,setPicks]=useState([])
- const complete=picks.length===bank.length
- function select(idx){
-  if(!done)setPicks(prev=>prev.includes(idx)?prev:[...prev,idx])
- }
- function remove(j){if(!done)setPicks(prev=>prev.filter((_,k)=>k!==j))}
- function reshuffle(){
-  setBank(mixedLetters(source.filter(isLetter)))
-  setPicks([])
- }
- let slot=0
- const groups=word.normalize('NFC').split(/\s+/).map(part=>[...part].map(c=>isLetter(c)?{index:slot++}:{fixed:c}))
- const layout=groups.flatMap((part,k)=>k?[{fixed:' '},...part]:part)
- const value=layout.map(t=>t.fixed??bank[picks[t.index]]??'').join('')
- useEffect(()=>{
-  function onKey(e){
-   if(done||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
-   if(e.key==='Backspace'){e.preventDefault();remove(picks.length-1);return}
-   if(e.key==='Enter'&&complete){e.preventDefault();submit(value);return}
-   if(!isLetter(e.key))return
-   const idx=bank.findIndex((c,k)=>!picks.includes(k)&&clean(c)===clean(e.key))
-   if(idx>=0){e.preventDefault();select(idx)}
-  }
-  window.addEventListener('keydown',onKey)
-  return ()=>window.removeEventListener('keydown',onKey)
- })
- return <div className="scramble">
-  <div className="puzzle">
-   <div className="row spread"><small>{picks.length} / {bank.length} letters</small>
-    <div className="row"><button disabled={done||!picks.length} onClick={()=>setPicks([])}>Clear</button>
-    <button aria-label="Undo letter" disabled={done||!picks.length} onClick={()=>remove(picks.length-1)}><Delete/></button></div>
-   </div>
-   <div className="slots" aria-label="Your answer">
-    {groups.map((part,k)=><div key={k} className="letter-group">
-     {part.map(({index,fixed},j)=>fixed?<span key={j} className="fixed-letter">{fixed}</span>:
-     picks[index]===undefined?<span key={j} className={'slot empty'+(index===picks.length?' next':'')}/>:
-     <button key={j} className="slot" disabled={done} aria-label={'Remove '+bank[picks[index]]} onClick={()=>remove(index)}>{bank[picks[index]]}</button>)}
-    </div>)}
-   </div>
-  </div>
-  <div className="bank">{bank.map((letter,k)=>
-   <button key={k} disabled={done||picks.includes(k)} className={picks.includes(k)?'used':''} onClick={()=>select(k)}>{letter}</button>)}</div>
-  <div className="row submit-puzzle"><button aria-label="Shuffle and clear" title="Shuffle and clear" onClick={reshuffle} disabled={done}><Shuffle/></button>
-   <button disabled={!complete||done} className="primary" onClick={()=>submit(value)}><Check/>Check answer</button></div>
- </div>
 }

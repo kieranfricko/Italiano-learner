@@ -2,7 +2,7 @@ import {useState as state} from 'react'
 import {Search,Plus,Star,Pencil,Trash2,RotateCcw,ArrowDownWideNarrow} from 'lucide-react'
 import {norm,levels,colors,acc,date,uid,palette} from './model'
 import {add} from './store'
-import {games,signed} from './model'
+import {games,signed,masteryStarts,readyAt,PROVA,DEFENSE} from './model'
 const active=tags=>Object.entries(tags).filter(([,t])=>!t.hidden)
 const toggle=(a,id)=>a.includes(id)?a.filter(k=>k!==id):[...a,id]
 export function Chips({tags,ids,remove}){
@@ -58,9 +58,9 @@ export function Detail({m,all,tags,open}){
  const w=all.find(w=>w.id===m.id)
  if(!w)return 'Word unavailable'
  return <><h2>{w.it}</h2><p>{w.en}</p><Chips tags={tags} ids={w.tags}/><div className="row"><button onClick={()=>open({edit:true,id:w.id})}><Pencil/>Edit</button></div>
- <h3 style={{color:colors[w.level]}}>{levels[w.level]} · {w.pct}%</h3><progress value={w.pct} max="100"/><p>{w.level<6?([0,20,40,60,80,95][w.level]-w.pct||'One attempt')+(w.level?'%':'')+' to '+levels[w.level+1]:'Highest level'}</p>
+ <h3 style={{color:colors[w.level]}}>{levels[w.level]} · {w.pct}%</h3><progress value={w.pct} max="100"/><p>{w.trophyAt?'🏆 Trophy earned · '+date(w.trophyAt):w.level===7?(readyAt(w,DEFENSE)<=Date.now()?'Ready for La Difesa':'La Difesa · '+date(readyAt(w,DEFENSE))):w.level===6?(w.passedAt==null?'Pass La Prova twice, at least 24 hours apart.':readyAt(w,PROVA)<=Date.now()?'Ready for a La Prova retest':'La Prova retest · '+new Date(readyAt(w,PROVA)).toLocaleString()):w.level<6?(masteryStarts[w.level]-w.pct||'One attempt')+(w.level?'%':'')+' to '+levels[w.level+1]:'Highest level'}</p>
  <h3>Attempt history · {acc(w.attempts)}</h3>{w.attempts.map((a,i)=><div key={i} className="line spread row"><small>{new Date(a.at).toLocaleString()}</small>{games.includes(a.game)?a.game:"Earlier game"}<b className={a.ok?'lime':'bad'}>{a.ok?'Right':'Wrong'}{a.delta!=null?' · '+signed(a.delta):''}</b></div>)}
- {!w.attempts.length?<p>Play a round to record your first attempt.</p>:<button onClick={()=>confirm('Reset statistics for this word?')&&add('reset',w.id)}>Reset word statistics</button>}</>
+ {!w.attempts.length?<p>Play a round to record your first attempt.</p>:<button onClick={()=>confirm('Reset statistics for this word, including any trophy?')&&add('reset',w.id)}>Reset word statistics</button>}</>
 }
 export function Words({all,tags,open}){
  const [q,Q]=state(''),[sort,S]=state('Newest'),[tag,T]=state(''),[fav,F]=state(false)

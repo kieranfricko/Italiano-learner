@@ -1,5 +1,6 @@
 import {useState,useMemo} from 'react'
 import {BookOpen,Target,Flame,Gamepad2,ChartNoAxesColumn,ArrowUpRight,ChevronDown,Brain,Check,LockKeyhole,Trophy,Medal,Languages,Tags} from 'lucide-react'
+import {TrophyRoom} from './trials'
 import {games,levels,colors,acc,signed,day} from './model'
 import {rules,topFive,display} from './arcade'
 import {Board,icons} from './play'
@@ -28,7 +29,7 @@ function Overview({all,attempts,m,range}){
  return <>
   <section className="overview-hero">
    <div className="dial" style={{'--pct':mastery+'%'}}><strong>{mastery}%</strong></div>
-   <div><small>Current vocabulary mastery</small><h2>{fmt(all.filter(w=>w.level===6).length)} Leggenda</h2>
+   <div><small>Current vocabulary mastery</small><h2>{fmt(all.filter(w=>w.level===7).length)} Leggenda</h2>
     <span>{fmt(all.filter(w=>w.attempts.length).length)} of {fmt(all.length)} words practiced</span>
    </div>
   </section>
@@ -170,16 +171,16 @@ function Badges({series}){
  </>
 }
 export function Stats(props){
- const [tab,T]=useState(0),[range,R]=useState(1)
+ const [tab,T]=useState(props.initialStatsTab||0),[range,R]=useState(1)
  const days=[7,30,90,0][range]
  const m=useMemo(()=>metrics(props,days),[props.all,range])
  const series=useMemo(()=>badgeSeries(props),[props.attempts,props.records])
  return <div className="insights">
   <h1>Your stats</h1>
-  <Segments labels={['Overview','Vocabulary','Games','Badges']} label="Stats sections" active={tab} onChange={T}/>
-  {tab!==3&&<Segments labels={['7 days','30 days','90 days','All time']} label="Stats period" active={range} onChange={R}/>}
+  <Segments labels={['Overview','Vocabulary','Games','Badges','Trophy Room']} label="Stats sections" active={tab} onChange={T}/>
+  {tab<3&&<Segments labels={['7 days','30 days','90 days','All time']} label="Stats period" active={range} onChange={R}/>}
   <div className="insight-body" key={tab+'-'+range}>
-   {tab===0?<Overview {...props} m={m} range={days}/>:tab===1?<Vocabulary {...props} m={m}/>:tab===2?<Games m={m} open={props.open}/>:<Badges series={series}/>}
+   {tab===0?<Overview {...props} m={m} range={days}/>:tab===1?<Vocabulary {...props} m={m}/>:tab===2?<Games m={m} open={props.open}/>:tab===3?<Badges series={series}/>:<TrophyRoom {...props}/>}
   </div>
  </div>
 }

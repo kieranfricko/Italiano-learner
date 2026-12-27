@@ -1,8 +1,8 @@
 export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966','#aaff47','#9db4ff']
-export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Leggenda']
-export const masteryStarts=[0,20,40,60,80,95]
-export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff']
-export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek']
+export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Campione','Leggenda']
+export const masteryStarts=[0,20,40,60,80,90,100]
+export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff','#ffda78']
+export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek','La Prova','La Difesa']
 export const norm=s=>s.normalize('NFC').trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ')
 export const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 export const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE')
@@ -14,6 +14,23 @@ const defaultTags=['Family','Food','Verbs','Phrases','Places','Adjectives','Adve
 const legacyWeights={Match:3,Flashcards:3,'Spell it':8,Scramble:5,Listen:5}
 export const earned=a=>a.delta??(a.ok?(a.weightXP??legacyWeights[a.game]??4):0)
 export const signed=n=>(n>0?'+':'')+n
+export const DAY=86400000
+export const PROVA=13, DEFENSE=14
+export function readyAt(w,i){
+ if(w.trophyAt)return Infinity
+ if(i===DEFENSE)return w.pct===100&&w.legendAt!=null?w.legendAt+30*DAY:Infinity
+ return w.pct>=90&&w.pct<100?(w.passedAt!=null?w.passedAt+DAY:0):Infinity
+}
+export function trialDelta(w,i,misses){
+ if(i===DEFENSE)return misses?-10:0
+ if(misses)return -2*misses
+ // Grandfather existing scores above 95, but require a delayed second win.
+ return w.passedAt==null?Math.max(0,95-w.pct):Math.min(5,100-w.pct)
+}
+export function regularDelta(w,amount){
+ if(w.pct===100)return 0
+ return amount>0?Math.min(amount,Math.max(0,90-w.pct)):amount
+}
 export function measure(attempts){
  let total=0,correct=0
  const modern=[]
@@ -24,11 +41,35 @@ export function measure(attempts){
   if(a.ok)correct+=xp
  }
  let pct=Math.round(100*correct/Math.max(48,total)),peak=pct
+ let passedAt=null,trophyAt=null,legendAt=null
+ if(pct===100){
+  // For older weighted histories, find the start of the current run at 100%.
+  let t=0,c=0
+  for(const a of attempts.filter(a=>a.delta==null).sort((a,b)=>a.at-b.at)){
+   const xp=a.weightXP??legacyWeights[a.game]??4
+   t+=xp
+   if(a.ok)c+=xp
+   legendAt=Math.round(100*c/Math.max(48,t))===100?(legendAt??a.at):null
+  }
+ }
  for(const a of modern.sort((a,b)=>a.at-b.at)){
-  pct=Math.min(100,Math.max(0,pct+a.delta))
+  const prev=pct
+  let delta=a.delta
+  if(a.trial){
+   const state={pct,legendAt,trophyAt,passedAt}
+   // Recheck eligibility on replay in case two offline devices tested the same word.
+   if(readyAt(state,a.trial)>a.at)continue
+   delta=trialDelta(state,a.trial,a.misses)
+   if(a.trial===PROVA&&!a.misses)passedAt=a.at
+   if(a.trial===DEFENSE&&!a.misses)trophyAt=a.at
+  }else if(a.regular)delta=regularDelta({pct},delta)
+  pct=Math.min(100,Math.max(0,pct+delta))
+  if(pct===100&&prev<100)legendAt=a.at
+  if(pct<100)legendAt=null
+  if(pct<90||a.trial===DEFENSE&&a.misses)passedAt=null
   peak=Math.max(peak,pct)
  }
- return {pct,peak,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
+ return {pct,peak,legendAt,passedAt,trophyAt,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
 }
 export function derive(events){
  const words={},tags={},records=[],opts={goal:20,motion:true}
@@ -42,7 +83,14 @@ export function derive(events){
  if(type==='words')for(const w of d)if(words[w.id])Object.assign(words[w.id],w)
  if(type==='tag')tags[d.id]=d
  if(type==='settings')Object.assign(opts,d)
- if(type==='attempt'&&words[d.word])words[d.word].attempts.push({...d,at})
+ if(type==='attempt'&&words[d.word]){
+  // One journal entry commits all three checks for a word together.
+  if(d.checks) d.checks.forEach((check,k)=>words[d.word].attempts.push({
+   game:d.game,word:d.word,roundId:d.roundId,at,...check,
+   ...(k===2?{trial:d.trial,misses:d.misses,delta:d.delta}:{delta:0})
+  }))
+  else words[d.word].attempts.push({...d,at})
+ }
  if(type==='record')records.push({...d,at})
  if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d)w.attempts=[];if(!d)records.length=0}
  }
@@ -60,10 +108,10 @@ export function derive(events){
  return {list,tags,opts,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
 }
 export function pick(pool,n){
- const a=pool.map(w=>({w,k:-Math.log(Math.random())/([25,25,20,15,10,5,1][w.level])}))
+ const a=pool.map(w=>({w,k:-Math.log(Math.random())/([25,25,20,15,10,5,2,1][w.level])}))
  return a.sort((a,b)=>a.k-b.k).slice(0,n).map(x=>x.w)
 }
 export function eligible(words,minimum,include){
- const base=words.filter(w=>w.level!==6)
- return include?words:[...base,...shuffle(words.filter(w=>w.level===6)).slice(0,Math.max(0,minimum-base.length))]
+ const base=words.filter(w=>w.level!==7)
+ return include?words:[...base,...shuffle(words.filter(w=>w.level===7)).slice(0,Math.max(0,minimum-base.length))]
 }

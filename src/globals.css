@@ -317,3 +317,117 @@ body{padding-top:env(safe-area-inset-top)}
  .distribution.columns{font-size:.75rem}
  .mastery-card h2 button{font-size:1.3rem}
 }
+
+/* Mastery challenges */
+:root{--gold:#ffdb7c}
+.gold-text{color:var(--gold)}
+.gold-button{background:linear-gradient(105deg,#ffe8a5,#ffcb59);color:#251505;box-shadow:inset 0 1px #fff6bd;font-weight:800}
+.trial-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
+.trial-cards button,.next-defense{display:flex;text-align:left;padding:18px 20px;border-radius:20px;gap:16px;width:100%;background:linear-gradient(115deg,#343049,#171f33);border:1px solid #755d46}
+.trial-cards .gold-door{background:radial-gradient(ellipse at top left,#59412e,transparent 72%),#211d2b}
+.trial-cards .silver-door,.next-defense{border-color:#554d84;background:radial-gradient(ellipse at top left,#403469,transparent 78%),#131c33}
+.trial-cards svg:first-child,.next-defense svg:first-child{width:34px;height:34px;color:var(--gold)}
+.trial-cards span,.next-defense span{flex:1}
+.trial-cards b,.next-defense b{font-size:1.24rem}
+.trial-cards small,.next-defense small{display:block;font-weight:450;color:#dfd9ea}
+.trial-setup h2 svg{color:var(--gold)}
+.trial-note{font-size:.93rem;background:#09162b;padding:13px;border-radius:14px;margin-bottom:12px}
+.trials,.trial-final{max-width:570px}
+.champ-stage,.countdown,.gallery-top{position:relative;isolation:isolate;overflow:hidden;border-radius:25px;
+ background:radial-gradient(ellipse at 50% -10%,#76573d77,transparent 62%),linear-gradient(155deg,#27283e,#0a1428);border:1px solid #77603d}
+.champ-stage,.countdown{margin-top:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:38px 22px;text-align:center}
+.champ-stage:before,.countdown:before{position:absolute;inset:-60%;content:'';background:repeating-conic-gradient(from 4deg at center,#ffe9b60a 0 9deg,transparent 9deg 22deg);z-index:-1;animation:rays 40s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.trial-emblem{color:var(--gold);display:grid;place-items:center;width:100px;height:100px;margin:0 auto 26px;border:2px solid #ffe298;border-radius:50%;background:#392b25;
+ box-shadow:0 0 0 7px #ffdc7920,0 0 45px #ffce5054,inset 0 0 24px #ffc45838;animation:arrival .55s cubic-bezier(.18,.8,.19,1.35)}
+.champ-stage>small,.gallery-top>div>small{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.champ-stage h1{margin:12px 0 16px;font-size:clamp(1.85rem,7.9vw,3rem);font-weight:900;animation:arrival .42s ease-out}
+.champ-stage p{margin:5px 0 16px;max-width:350px}
+.champ-stage>span{color:#ffe8bd;font-weight:650}
+.champ-stage button{margin-top:24px;min-height:54px;max-width:350px}
+.round-lights{display:flex;gap:7px;margin:7px 0 22px}
+.round-lights i{width:40px;height:5px;border-radius:6px;background:#4c5261}
+.round-lights .lit{background:var(--gold);box-shadow:0 0 14px #ffb64e66}
+.countdown{height:52svh;color:var(--gold)}
+.countdown b{font-size:min(30svh,155px);animation:count-hit .8s ease-out both}
+.countdown small{text-transform:uppercase;font-weight:800;letter-spacing:.22em}
+@keyframes count-hit{from{opacity:.1;transform:scale(1.55)}18%{opacity:1;transform:scale(1)}90%{opacity:1;transform:scale(.87)}to{opacity:0;transform:scale(.75)}}
+@keyframes arrival{from{transform:translateY(16px) scale(.68);opacity:.1}to{transform:none;opacity:1}}
+.trial-final .champ-stage{padding:24px 12px}
+.trial-final .champ-stage>svg{color:var(--gold);margin-bottom:14px}
+.victory{box-shadow:inset 0 0 65px #ffc45130}
+.victory .prize-cup{width:145px;animation:arrival .72s cubic-bezier(.2,.85,.15,1.35)}
+.trial-leave{padding:5px 10px 12px}
+.exam-row{background:#101d33;text-align:left;margin-top:10px;border-radius:18px;padding:16px}
+.exam-row strong{white-space:nowrap;font-size:.93rem}
+.exam-row p{color:var(--gold);margin:6px 0 10px}
+.phase-status{margin:8px 0;color:var(--gold)}
+.test-prompt{padding:12px 16px;background:linear-gradient(135deg,#243b5c,#1e2543);border-radius:17px;position:relative;overflow:hidden;margin:0 0 14px}
+.test-prompt h1{margin:7px 0 10px;font-size:clamp(1.45rem,5.2vw,2.1rem)}
+.test-prompt b{font-variant-numeric:tabular-nums}
+.test-prompt>div+ h1+div{position:absolute;bottom:0;height:5px;background:var(--gold);left:0}
+.challenge-question .choices button{min-height:clamp(52px,9svh,80px);padding:10px;font-size:1.03rem}
+
+/* The trophy case */
+.insights .switcher[aria-label="Stats sections"] button:last-child{color:var(--gold)}
+.gallery-top{display:flex;align-items:center;gap:20px;padding:20px 30px;background:radial-gradient(ellipse at 12% 0,#855f285c,transparent 60%),linear-gradient(150deg,#2e2944,#15172a)}
+.gallery-top>div{flex:1}
+.gallery-top h2{margin:5px 0 9px;font-size:clamp(1.5rem,5vw,2.45rem)}
+.gallery-top b{font-size:.95rem;color:#f6dfae}
+.gallery-top progress{max-width:420px;margin-top:11px}
+.gallery-top progress::-webkit-progress-value{background:var(--gold)}
+.gallery-top progress::-moz-progress-bar{background:var(--gold)}
+.prize-cup{width:116px;height:auto;filter:drop-shadow(0 7px 11px #d896292f)}
+.next-defense{margin:14px 0}.next-defense b{font-size:1.04rem}
+.upcoming{padding:0 12px}.upcoming summary small{display:block;color:var(--muted)}
+.filled .gallery-top{margin-bottom:12px}
+.case-filter{display:none}.case-filter.enabled{color:var(--gold)}
+.tag-clear{margin-bottom:10px}.upcoming summary{color:var(--gold)}
+.upcoming .row{padding:9px 0;border-top:1px solid var(--border)}
+.upcoming small{white-space:nowrap}
+.empty-gallery{text-align:center;padding:12px 12px 30px}
+.empty-gallery p{max-width:420px;margin:8px auto 20px}
+.plinths{display:flex;justify-content:center;gap:12px;max-width:520px;margin:auto;border-bottom:5px solid #776144;box-shadow:0 8px 14px -8px #000}
+.plinths>div{width:30%;min-width:0;position:relative;border-radius:50% 50% 0 0;padding:25px 3px 12px;background:linear-gradient(#fcd87213,transparent)}
+.plinths .prize-cup{width:85%;filter:grayscale(1);opacity:.26}
+.plinths svg+svg{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);color:#fff}
+.case-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;margin-bottom:12px}
+.case-tools label{position:relative}.case-tools label svg{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:var(--muted)}
+.case-tools input[type=search]{padding-left:39px}
+.cup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:18px 12px}
+.cup-grid button{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;border-radius:72px 72px 12px 12px;border:1px solid #5b4a36;border-bottom:5px solid #907044;
+ background:radial-gradient(ellipse at 50% 0,#ffca5830,transparent 59%),linear-gradient(180deg,#242337,#101a2d);padding:17px 9px 13px}
+.cup-grid strong{font-size:1.15rem;color:#ffdf92}
+.cup-grid span{font-size:.9rem;font-weight:500}.cup-grid small{margin-top:auto;font-weight:400;padding-top:6px}
+.cup-grid svg{width:86%;max-width:134px}
+@media(max-width:650px){
+ .insights .switcher[aria-label="Stats sections"]{display:grid;grid-template-columns:1fr 1.2fr .85fr .85fr 1.06fr}
+ .insights .switcher[aria-label="Stats sections"] button{font-size:clamp(.68rem,3.01vw,.86rem);line-height:1.12;padding:5px 1px}
+ .gallery-top{padding:13px 12px;gap:10px}.gallery-top .prize-cup{width:26%}
+ .gallery-top h2{font-size:1.42rem}.gallery-top b{font-size:.83rem}.gallery-top>div>small{font-size:.64rem}
+ .next-defense{padding:13px 14px;gap:10px}
+ .cup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .filled .gallery-top{padding:10px 12px}
+ .filled .gallery-top h2{margin:0 0 4px}
+ .filled .gallery-top progress{margin:6px 0 0}
+ .filled .gallery-top .prize-cup{width:22%}
+ .filled .gallery-top>div>small{display:none}
+ .filled .next-defense{padding:9px 14px;margin:8px 0}
+ .case-tools{grid-template-columns:repeat(2,minmax(0,1fr)) 46px;gap:8px;align-items:center}
+ .case-tools label{grid-column:span 2;margin:0}
+ .case-tools input,.case-tools select{margin:0;min-height:46px}
+ .case-filter{display:flex;height:46px}
+ .case-tools:not(.show-filters) select{display:none}
+ .case-tools select:last-child{grid-column:span 2}
+ .cup-grid svg{max-width:102px}
+ .cup-grid button{padding:9px 8px 12px}
+ .trials .choices button{font-size:.96rem}
+ .trials .choices{gap:8px}
+ .champ-stage{padding:24px 15px}
+ .trial-emblem{width:79px;height:79px}.trial-emblem svg{width:45px}
+}
+@media(max-width:360px){.insights .switcher[aria-label="Stats sections"] button{font-size:.6rem}}
+@media(prefers-reduced-motion:reduce){
+ .champ-stage *,.champ-stage:before,.countdown:before,.countdown b,.victory .prize-cup{animation:none!important}
+}
+.still .champ-stage:before,.still .countdown:before{animation:none}

@@ -2,6 +2,8 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 13:{description:'Earn the last 10%'},
+ 14:{description:'Defend a Leggenda word'},
  0:{description:'Beat the clock in 60 seconds',minimum:4,xp:4,board:'Highest score',reverse:true},
  1:{description:'Race to match all 10 pairs',minimum:10,xp:1,board:'Fastest time'},
  3:{description:'Keep your three hearts alive',minimum:4,xp:4,board:'Highest score',reverse:true},
@@ -63,7 +65,7 @@ export function choices(i,word,pool,all=pool){
   const ids=new Set(available.map(w=>w.id))
   others=others.filter(w=>ids.has(w.id))
   if(others.length<3){
-   const extra=shuffle(all.filter(w=>w.level!==6&&!ids.has(w.id)))
+   const extra=shuffle(all.filter(w=>w.level!==7&&!ids.has(w.id)))
    for(const x of extra){
     if([word,...others].some(y=>clean(y.it)===clean(x.it)||meanings(y).some(m=>meanings(x).includes(m))))continue
     others.push(x)

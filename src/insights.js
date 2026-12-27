@@ -65,6 +65,7 @@ export function badgeSeries({attempts,records}){
  const best=i=>topFive(records,i)[0]
  const score=i=>best(i)?.score??0
  const wins=i=>right(attempts.filter(a=>a.game===games[i]))
+ const victories=i=>new Set(attempts.filter(a=>a.trial===i&&!a.misses).map(a=>a.word)).size
  const data=[
   ['Explorer','Practice different words',new Set(attempts.map(a=>a.word)).size,[10,50,100,250,500],'book'],
   ['On target','Get correct answers',right(attempts),[10,100,500,2000,5000],'target'],
@@ -80,7 +81,9 @@ export function badgeSeries({attempts,records}){
   ['Defuser','Score in one Bomb Squad',score(9),[3,10,20,40,65],9],
   ['Perfect recall','Finish Memory in at most',best(10)?.count??null,[40,28,20,16,12],10,' moves',true],
   ['Autostrada','Drive in one Traffic run',score(11),[3,10,20,35,50],11,' km'],
-  ['Eagle eye','Reach a Quick Peek streak of',score(12),[2,5,10,20,35],12]
+  ['Eagle eye','Reach a Quick Peek streak of',score(12),[2,5,10,20,35],12],
+  ['Final ten','Pass La Prova with different words',victories(13),[1,5,20,50,100],13],
+  ['Hall of gold','Defend different Leggenda words',victories(14),[1,5,10,25,50],14]
  ]
  return data.map(([name,goal,value,targets,icon,unit='',low=false])=>({
   name,goal,icon,value,unit,low,items:targets.map((target,j)=>({
