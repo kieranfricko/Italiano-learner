@@ -1,117 +1,301 @@
-import {useState as state,useEffect,useRef} from 'react'
-import {X,Volume2,Play,Star,Trophy,Heart,Timer,Check,Zap,Layers,Copy,LifeBuoy,Keyboard,Headphones,Shuffle,CloudRain} from 'lucide-react'
-import {levels,measure,games,acc,norm,pick,shuffle,eligible} from './model'
+import {useState,useEffect,useRef,useLayoutEffect} from 'react'
+import {X,Volume2,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Headphones,Shuffle,CloudRain,RotateCcw,Delete,ArrowLeft,Minus} from 'lucide-react'
+import {levels,measure,games,acc,date,pick,shuffle,eligible,uid} from './model'
+import {rules,blitzMs,dropMs,clean,checkTyped,mixedLetters,isLetter,distinctWords,choices,timer,display,metric,topFive} from './arcade'
 import {add} from './store'
-const desc=['Beat the clock in 60 seconds','Match 10 Italian and English pairs','Flip a card and rate your recall','Keep your three hearts alive','Clear up to 100 words. Misses return.','Type the Italian translation','Put the letters back in order','Hear Italian and pick the meaning','Answer before the word lands']
-const icons=[Zap,Copy,Layers,LifeBuoy,Trophy,Keyboard,Shuffle,Headphones,CloudRain]
-export function speak(text){
- if(!window.speechSynthesis)return alert('This browser does not support speech.')
+
+const icons={0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,7:Headphones,8:CloudRain}
+export function speak(text,onError=message=>alert(message)){
+ if(!window.speechSynthesis)return onError('This browser does not support speech.')
  speechSynthesis.cancel()
  const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=.87
- const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('it'));if(v)u.voice=v
- u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))alert('Italian speech is unavailable. Try another voice or browser.')}
+ const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('it'))
+ if(v)u.voice=v
+ u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))onError('Italian speech is unavailable. Try Replay or check your device voice settings.')}
  speechSynthesis.speak(u)
 }
-export function Library({open,records}){
- return <><h1>Games</h1><div className="arcade">{[4,0,1,2,3,5,6,7,8].map(i=>{
- const Icon=icons[i],best=Math.max(0,...records.filter(r=>r.game===games[i]).map(r=>r.score))
- return <button key={i} className={'tile t'+i} onClick={()=>open({game:i})}><Icon className="art"/><section><h2>{games[i]}</h2><span>{desc[i]}</span><b>{best?'Best · '+best:'Play'}</b></section></button>})}</div></>
+function Board({i,records,current}){
+ const rows=topFive(records,i)
+ return <section className="board">
+  <div className="row spread"><h3><Trophy/>Top 5</h3><small>{rules[i].board}</small></div>
+  {Array.from({length:5},(_,k)=>{
+   const r=rows[k],latest=current&&r?.roundId===current
+   return <div key={k} className={'rank'+(latest?' latest':'')}>
+    <b>{k+1}</b><span>{r?date(r.at):'—'}{latest&&<small> This round</small>}</span><strong>{r?display(i,r):'—'}</strong>
+   </div>
+  })}
+ </section>
 }
-const required=i=>[4,10,1,4,1,1,1,4,4][i]
-export function Setup({m,all,tags,close,start}){
- const [selected,set]=state(m.tags||[]),[fav,F]=state(false),[legend,L]=state(false),[weak,W]=state(!!m.weak),[rev,R]=state(false)
- const i=m.game,n=required(i)
+export function Library({open,records}){
+ return <><h1>Games</h1><div className="arcade">{[4,0,1,3,5,6,7,8].map(i=>{
+  const Icon=icons[i],best=topFive(records,i)[0]
+  return <button key={i} className={'tile t'+i} onClick={()=>open({game:i})}><Icon className="art"/>
+   <section><h2>{games[i]}</h2><span>{rules[i].description}</span>
+   <b>{best?'Best · '+display(i,best):'Play'}</b></section>
+  </button>
+ })}</div></>
+}
+export function Setup({m,all,tags,start,records}){
+ const [selected,set]=useState(m.tags||[]),[fav,F]=useState(false),[legend,L]=useState(false),[weak,W]=useState(!!m.weak),[rev,R]=useState(false)
+ const i=m.game,{minimum:n,description,board,xp,reverse}=rules[i]
  let pool=all.filter(w=>(!fav||w.fav)&&(!weak||w.attempts.length&&w.pct<60)&&(!selected.length||w.tags.some(t=>selected.includes(t))))
- if(i===1||n===4){
- const used=new Set(),translations=new Set()
- pool=pool.sort((a,b)=>a.level-b.level).filter(w=>{
- if(used.has(norm(w.it))||translations.has(norm(w.en)))return false
- used.add(norm(w.it));translations.add(norm(w.en));return true})
- }
+ if(n>1)pool=distinctWords(pool)
+ if([5,6,7].includes(i))pool=pool.filter(w=>[...w.it].some(isLetter))
  const valid=eligible(pool,n,legend)
- return <><h2>{games[i]}</h2><p>{desc[i]}</p><h3>Choose tags</h3><div className="chips"><button className={!selected.length?'on':''} onClick={()=>set([])}>All words</button>
+ return <><h2>{games[i]}</h2>
+ <p>{description} · <b className="lime">+{xp} XP per {i===1?'pair':'correct answer'}</b></p>
+ {i===5&&<p>One typo is OK. Other misses stay in this round’s transcript and won’t change your word stats or XP.</p>}
+ {board&&<details className="score-preview"><summary><Trophy size={18}/> Top 5 · {board}</summary><Board {...{i,records}}/></details>}
+ <h3>Choose tags</h3><div className="chips"><button className={!selected.length?'on':''} onClick={()=>set([])}>All words</button>
  {Object.entries(tags).filter(([,v])=>!v.hidden).map(([id,t])=><button key={id} className={selected.includes(id)?'on':''} onClick={()=>set(selected.includes(id)?selected.filter(k=>k!==id):selected.concat(id))}>{t.name}</button>)}</div>
- {[[fav,F,'Favorites only'],[weak,W,'Weak words only · practiced, below 60%'],[legend,L,'Include Leggenda'],...([0,2,3,4,8].includes(i)?[[rev,R,'Show English first']]:[])].map(([v,f,t])=><label className="check" key={t}><input type="checkbox" checked={v} onChange={()=>f(!v)}/>{t}</label>)}
- {valid.length<n?<p className="bad">Not enough words. {games[i]} needs {n} unique words. You selected {pool.length}.</p>:<p>{valid.length} eligible words · {pool.length-valid.length} Leggenda skipped</p>}
+ {[[fav,F,'Favorites only'],[weak,W,'Weak words only · practiced, below 60%'],[legend,L,'Include Leggenda'],...(reverse?[[rev,R,'Show English first']]:[])].map(([v,f,t])=><label className="check" key={t}><input type="checkbox" checked={v} onChange={()=>f(!v)}/>{t}</label>)}
+ {valid.length<n?<p className="bad">Not enough words. {games[i]} needs {n} unique {n===1?'word':'words'}{n>1?' with distinct meanings':''}. You selected {pool.length}.</p>:<p>{valid.length} eligible words · {pool.length-valid.length} Leggenda skipped</p>}
  <button disabled={valid.length<n} className="primary wide" onClick={()=>start({i,pool:valid,rev})}><Play/>Start game</button></>
 }
+
 function round(i,pool,rev){
- const deck=pick(pool,i===4?100:i===1?10:i===0||i===3?pool.length:20)
- return {i,pool,rev,deck,answer:[],score:0,lives:3,begin:Date.now(),tiles:i===1?shuffle(deck.flatMap(w=>[0,1].map(side=>({w,side})))):[]}
+ const deck=pick(pool,i===4?100:i===1?10:[0,3,8].includes(i)?pool.length:20)
+ const begin=Date.now()
+ return {i,pool,rev,deck,answer:[],score:0,lives:3,begin,asked:begin,roundId:uid(),
+  tiles:i===1?shuffle(deck.flatMap(w=>[0,1].map(side=>({w,side})))):[]}
 }
-function clean(v){return norm(v).replace(/[.!?]+$/,'')}
-const mean=w=>w.en.split(',').map(clean)
-export function Game({config,exit,records}){
- const [s,S]=state(()=>round(config.i,config.pool,config.rev)),[now,N]=state(Date.now),[leave,L]=state(false)
- const {i,pool,rev,deck,answer,begin,score,lives}=s,game=games[i],w=deck[0]
- const label=x=>rev?x.en:x.it,solution=x=>rev?x.it:x.en
- const best=Math.max(0,...records.filter(r=>r.game===game).map(r=>r.score))
- function finish(next){
- const end=Date.now();add('record',{game,score:next.score,seconds:Math.round((end-begin)/1000),count:next.answer.length})
- S({...next,end,best})
+function GameClock({i,begin}){
+ const [now,N]=useState(Date.now)
+ useEffect(()=>{
+  const id=setInterval(()=>N(Date.now()),i===1?80:200)
+  return ()=>clearInterval(id)
+ },[i])
+ const left=Math.max(0,Math.ceil((begin+blitzMs-now)/1000))
+ return <b className={'game-clock '+(i===0&&left<=10?'bad':'lime')}><Timer size={18}/>{i===1?timer(now-begin):left+'s'}</b>
+}
+export function Game({config,exit,records,all}){
+ const [s,S]=useState(()=>round(config.i,config.pool,config.rev)),[leave,L]=useState(false)
+ const {i,pool,rev,deck,answer,begin,score,lives,roundId}=s,game=games[i],w=deck[0]
+ const bestScore=rules[i].board?topFive(records,i)[0]:null
+ const ended=useRef(false)
+ const latest=useRef(s)
+ useLayoutEffect(()=>{latest.current=s},[s])
+ useLayoutEffect(()=>{window.scrollTo(0,0)},[roundId,s.end])
+ function finish(next,end=Date.now()){
+  if(ended.current)return
+  ended.current=true
+  const ms=i===0?blitzMs:end-begin
+  const best=topFive(records,i)[0]
+  const result={game,score:next.score,seconds:Math.round(ms/1000),ms,count:next.answer.length,roundId,xp:rules[i].xp*next.score}
+  add('record',result)
+  S({...next,end,best,result})
  }
- function grade(word,ok,extra={}){
- const a={word:word.id,game,ok},history=answer.filter(x=>x.word===word.id)
- const before=measure([...word.attempts,...history]).level,after=measure([...word.attempts,...history,a]).level
- add('attempt',a)
- const next={...s,score:score+Number(ok),answer:[...answer,{...a,before,after,w:word}],lives:lives-Number(!ok&&[3,8].includes(i)),...extra}
- if(i===1){if(!next.tiles.some(Boolean))finish(next);else S(next)}
- else S({...next,feedback:ok?'Correct':'Incorrect'})
+ function grade(word,ok,given='',extra={}){
+  if(ended.current||s.feedback||latest.current!==s)return
+  const at=Date.now()
+  if(i===0&&at>=begin+blitzMs)return finish(s)
+  if(i===8&&at>=s.asked+dropMs){ok=false;given='Time ran out'}
+  const ignored=i===5&&!ok
+  const a={word:word.id,game,ok,weightXP:rules[i].xp}
+  const history=all.find(x=>x.id===word.id)?.attempts??word.attempts
+  const before=measure(history).level,after=ignored?before:measure([...history,a]).level
+  if(!ignored)add('attempt',a)
+  const entry={...a,before,after,w:word,ignored,given,typo:ok&&i===5&&clean(given)!==clean(word.it)}
+  const next={...s,score:score+Number(ok),answer:[...answer,entry],lives:lives-Number(!ok&&[3,8].includes(i)),...extra}
+  if(i===1){
+   if(next.score===10)finish(next,at)
+   else S(next)
+  }else S({...next,feedback:entry})
  }
  function advance(){
- let rest=deck.slice(1)
- if(![0,3].includes(i)&&s.feedback==='Incorrect'&&i===4)rest.push(w)
- if(!rest.length&&[0,3].includes(i))rest=pick(pool,pool.length)
- if(!rest.length||!lives)return finish(s)
- S({...s,deck:rest,feedback:null})
+  let rest=deck.slice(1)
+  if(!s.feedback.ok&&i===4)rest.push(w)
+  if(!rest.length&&[0,3,8].includes(i))rest=pick(pool,pool.length)
+  if(!rest.length||!lives)return finish(s)
+  S({...s,deck:rest,feedback:null,asked:Date.now()})
  }
  useEffect(()=>{
- if(s.end)return
- const timer=setInterval(()=>N(Date.now()),250)
- return ()=>clearInterval(timer)
- },[s.end])
- useEffect(()=>{if(!s.end&&i===0&&now-begin>=60000)finish(s)},[now,s.end])
- useEffect(()=>{if(s.feedback&&!s.end){const t=setTimeout(advance,i===0?480:s.feedback==='Correct'?700:1600);return ()=>clearTimeout(t)}},[s.feedback,s.end])
- function retry(p,i2=i){N(Date.now());S(round(i2,p,i2===i&&rev))}
- if(s.end){
- const missed=[...new Set(answer.filter(a=>!a.ok).map(a=>a.w))]
- return <div className="game result"><Trophy size={52} color="var(--lime)"/><h1>{score>s.best?'New personal best!':'Round complete'}</h1><p>{game} · {Math.round((s.end-begin)/1000)} seconds</p>
- <div className="row spread">{[['Score',score],['Best',Math.max(score,s.best)],['Accuracy',acc(answer)]].map(([k,v])=><section key={k}>{k}<h2>{v}</h2></section>)}</div>
- <h3>Missed words</h3>{missed.map(x=><p key={x.id}>{x.it} · {x.en}</p>)}{!missed.length&&<p>None</p>}
- <h3>Level changes</h3>{answer.filter(a=>a.before!==a.after).map((a,k)=><p key={k}>{a.w.it} · {levels[a.before]} → {levels[a.after]}</p>)}{!answer.some(a=>a.before!==a.after)&&<p>No level changes</p>}
- <button className="primary wide" onClick={()=>retry(pool)}>Play again</button>{missed.length>0&&<button className="wide" onClick={()=>retry(missed,2)}>Practice missed words · Flashcards</button>}<button className="wide" onClick={exit}>Done</button></div>
+  if(s.end||i!==0)return
+  const t=setTimeout(()=>finish(latest.current),Math.max(0,begin+blitzMs-Date.now()))
+  return ()=>clearTimeout(t)
+ },[roundId,s.end])
+ useEffect(()=>{
+  if(!s.feedback||s.end)return
+  const t=setTimeout(advance,i===0?480:s.feedback.typo?1400:s.feedback.ok?700:1600)
+  return ()=>clearTimeout(t)
+ },[s.feedback,s.end])
+ function retry(p,i2=i){
+  ended.current=false;L(false)
+  const byId=new Map(all.map(w=>[w.id,w]))
+  S(round(i2,p.map(w=>byId.get(w.id)??w),i2===i&&rev))
  }
- return <div className="game"><div className="row spread"><button aria-label="Leave game" onClick={()=>L(true)}><X/></button><h3>{game}</h3><b>{i===0?Math.max(0,60-Math.floor((now-begin)/1000))+'s':i===3||i===8?'❤️'.repeat(lives):i===4?deck.length+' left':score+' right'}</b></div>
- {leave&&<div className="row"><button onClick={()=>L(false)}>Keep playing</button><button onClick={exit}>End game</button></div>}
- {i===1?<Match s={s} grade={grade}/>:<Question key={answer.length-(s.feedback?1:0)+'-'+s.begin} {...{w,i,s,label,solution,grade}}/>}
- <p>{answer.length} attempts · {acc(answer)} accuracy</p></div>
+ if(s.end)return <Result {...{s,retry,exit,records}}/>
+ return <div className={'game playing mode-'+i}>
+  <div className="game-top">
+   <div className="row spread"><button aria-label="Leave game" onClick={()=>L(!leave)}><X/></button><h3>{game}</h3>
+   {i===0||i===1?<GameClock key={roundId} {...{i,begin}}/>:i===3||i===8?
+    <span className="hearts" aria-label={lives+' lives'}>{[0,1,2].map(k=><Heart key={k} size={19} fill={k<lives?'currentColor':'none'} className={k<lives?'bad':''}/>)}</span>
+    :<b>{i===4?deck.length+' left':score+' right'}</b>}</div>
+   {leave&&<div className="row leave"><button onClick={()=>L(false)}>Keep playing</button><button onClick={exit}>End game</button></div>}
+  </div>
+  {i===1?<Match {...{s,grade}}/>:<Question all={all} key={roundId+'-'+(answer.length-Number(!!s.feedback))} {...{w,i,s,grade}}/>}
+  <p className="game-count">{i===1?score+' / 10 pairs':i===8?score+' cleared':score+' right'} · {acc(answer)} accuracy · <b className="lime">+{score*rules[i].xp} XP</b></p>
+  {bestScore&&<small className="target-score"><Trophy size={15}/> Personal best · {display(i,bestScore)}</small>}
+ </div>
 }
+function Result({s,retry,exit,records}){
+ const {i,score,pool,result,best,roundId,answer}=s
+ const missed=[...new Set(answer.filter(a=>!a.ok&&!a.ignored).map(a=>a.w))]
+ const changes=answer.filter(a=>a.before!==a.after)
+ const personalBest=best?(i===1?metric(i,result)<metric(i,best):score>best.score):score>0
+ return <div className="game result">
+  <div className="result-actions"><button onClick={exit}><ArrowLeft/>Done</button><button className="primary" onClick={()=>retry(pool)}><RotateCcw/>Play again</button></div>
+  <Trophy size={44} color="var(--lime)"/><h1>{personalBest?'New personal best!':'Round complete'}</h1>
+  <p>{games[i]} · {i===1?'10 pairs':result.seconds+' seconds'} · <b className="lime">+{result.xp} XP</b></p>
+  <div className="score-panel">{[[i===1?'Time':i===8?'Cleared':'Score',display(i,result)],['Best',display(i,personalBest||!best?result:best)],['Accuracy',acc(answer)]].map(([k,v])=><section key={k}><small>{k}</small><h2>{v}</h2></section>)}</div>
+  {rules[i].board&&<Board {...{i,records,current:roundId}}/>}
+  {i!==5&&<><h3>Missed words</h3>{missed.map(x=><p key={x.id}>{x.it} · {x.en}</p>)}{!missed.length?<p>None</p>:<button className="wide" onClick={()=>retry(missed,4)}>Retry misses in Gauntlet</button>}</>}
+  <h3>Level changes</h3>{changes.map((a,k)=><p key={k}>{a.w.it} · {levels[a.before]} → {levels[a.after]}</p>)}{!changes.length&&<p>No level changes</p>}
+  <section className="transcript"><h3>Round transcript · {answer.length}</h3>
+   {answer.map((a,k)=><div className="answer-line" key={k}>
+    {a.ok?<Check className="lime" aria-label="Correct"/>:a.ignored?<Minus aria-label="Unscored"/>:<X className="bad" aria-label="Incorrect"/>}
+    <div><b>{a.w.it}</b> · {a.w.en}
+    {(!a.ok||a.typo)&&<small>{a.typo?'Accepted typo':a.ignored?'Unscored':'Your answer'} · {a.given}</small>}</div>
+   </div>)}
+  </section>
+ </div>
+}
+
 function Match({s,grade}){
- const [first,F]=state(null),[second,B]=state(null)
+ const [first,F]=useState(null),[second,B]=useState(null)
+ const reset=useRef(null)
+ useEffect(()=>()=>clearTimeout(reset.current),[])
  function tap(idx){
- if(second!==null)return
- if(first===null||first===idx||s.tiles[first].side===s.tiles[idx].side)return F(first===idx?null:idx)
- const a=s.tiles[first],b=s.tiles[idx],ok=a.w===b.w
- B(idx)
- setTimeout(()=>{F(null);B(null);grade(a.side?b.w:a.w,ok,{tiles:s.tiles.map((t,j)=>ok&&(first===j||idx===j)?null:t)})},420)
+  if(second!==null)return
+  if(first===null||first===idx||s.tiles[first].side===s.tiles[idx].side)return F(first===idx?null:idx)
+  const a=s.tiles[first],b=s.tiles[idx],ok=a.w===b.w
+  const it=a.side?b:a,en=a.side?a:b
+  if(ok){
+   F(null)
+   grade(it.w,true,en.w.en,{tiles:s.tiles.map(t=>t.w===it.w?{...t,matched:true}:t)})
+  }else{
+   B(idx)
+   grade(it.w,false,en.w.en)
+   reset.current=setTimeout(()=>{F(null);B(null)},420)
+  }
  }
- return <div className="tiles">{s.tiles.map((t,j)=>t?<button key={j} className={(j===first||j===second)?second===null?'on':s.tiles[first].w===s.tiles[second].w?'good':'wrong':t.side?'english':''} onClick={()=>tap(j)}>{t.side?t.w.en:t.w.it}</button>:<span key={j}/>)}</div>
+ return <div className="tiles">{s.tiles.map((t,j)=>
+  <button key={j} className={t.matched?'matched':j===first||j===second?second===null?'on':'wrong':''}
+    disabled={t.matched} aria-pressed={first===j} onClick={()=>tap(j)}>{t.side?t.w.en:t.w.it}</button>)}</div>
 }
-function Question({w,i,s,label,solution,grade}){
- const [show,H]=state(false),[typed,T]=state(''),[letters,A]=state([]),[chosen,C]=state(null)
- const [mix]=state(()=>shuffle([...w.it])),[options]=state(()=>{
- let a=[w];for(const x of shuffle(s.pool))if(!a.some(y=>norm(x.it)===norm(y.it)||mean(x).some(m=>mean(y).includes(m)))){a.push(x);if(a.length===4)break}
- return shuffle(a)})
- const done=!!s.feedback
- useEffect(()=>{if(i===7)speak(w.it)},[])
- useEffect(()=>{if(i===8&&!done){const t=setTimeout(()=>grade(w,false),7500);return ()=>clearTimeout(t)}},[done])
- return <><section className={'prompt '+(i===8?'fall':'')}><small>{i===7?'Listen and choose':i===5||i===6?'Translate into Italian':s.rev?'English to Italian':'Italian to English'}</small>
- {i===7?<button onClick={()=>speak(w.it)}><Volume2/>Replay</button>:<h1>{i===5||i===6?w.en:label(w)}</h1>}
- {i===2&&show&&<h2>{solution(w)}</h2>}</section>
- {i===2?!show?<button className="primary wide" onClick={()=>H(true)}>Reveal answer</button>:<div className="row">{[false,true].map(v=><button key={String(v)} disabled={done} onClick={()=>grade(w,v)}>{v?'I knew it':'Still learning'}</button>)}</div>:i===5||i===6?
- <form onSubmit={e=>{e.preventDefault();if(!done&&typed)grade(w,clean(typed)===clean(w.it))}}>
- {i===6?<><h2>{typed.replaceAll(' ','␣')||'…'}</h2><div className="chips">{mix.map((x,j)=><button type="button" key={j} disabled={done||letters.includes(j)} onClick={()=>{A([...letters,j]);T(typed+x)}}>{x===' '?'␣':x}</button>)}<button type="button" onClick={()=>{A([]);T('')}}>Clear</button></div></>:<input autoFocus autoComplete="off" spellCheck="false" placeholder="Type in Italian" value={typed} onChange={e=>T(e.target.value)}/>}
- <button className="primary wide" disabled={done||!typed}>Check answer</button></form>:
- <div className="choices">{options.map(x=><button key={x.id} disabled={done} className={done&&x===w?'good':chosen===x?'wrong':''} onClick={()=>{C(x);grade(w,x===w)}}>{solution(x)}</button>)}</div>}
- {done&&<h3 className={s.feedback==='Correct'?'lime':'bad'}>{s.feedback} · {w.it} / {w.en}</h3>}</>
+
+function Question({w,i,s,grade,all}){
+ const [chosen,C]=useState(null)
+ const [options]=useState(()=>[0,3,4,8].includes(i)?choices(i,w,s.pool,all):[])
+ const prompt=s.rev?w.en:w.it,solution=x=>s.rev?x.it:x.en
+ const fb=s.feedback,done=!!fb
+ return <>
+  {i===8?<Falling prompt={prompt} asked={s.asked} done={done} expired={()=>grade(w,false,'Time ran out')}/>:
+   i===7?<Listen word={w.it}/>:<section className="prompt">
+    <small>{i===5||i===6?'Translate into Italian':s.rev?'English to Italian':'Italian to English'}</small>
+    <h1>{i===5||i===6?w.en:prompt}</h1>
+   </section>}
+  {i===6?<Scramble word={w.it} done={done} submit={value=>grade(w,clean(value)===clean(w.it),value)}/>:
+   i===5||i===7?<TypeAnswer done={done} submit={value=>grade(w,checkTyped(value,w.it,i===5),value)}/>:
+   <div className="choices">{options.map(x=><button key={x.id} disabled={done}
+    className={done&&x===w?'good':chosen===x?'wrong':''}
+    onClick={()=>{C(x);grade(w,x===w,solution(x))}}>{solution(x)}</button>)}</div>}
+  {done&&<h3 role="status" className={'feedback '+(fb.ok?'lime':fb.ignored?'neutral':'bad')}>{fb.typo?'Accepted typo':fb.ok?'Correct':fb.ignored?'No penalty':'Incorrect'} · {w.it} / {w.en}</h3>}
+ </>
+}
+function TypeAnswer({done,submit}){
+ const [typed,T]=useState('')
+ const valid=[...typed].some(isLetter)
+ return <form className="dictation" onSubmit={e=>{e.preventDefault();if(!done&&valid)submit(typed)}}>
+  <input autoFocus autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck="false" enterKeyHint="done"
+   lang="it" aria-label="Type in Italian" placeholder="Type in Italian" readOnly={done} value={typed} onChange={e=>T(e.target.value)}/>
+  <button className="primary wide" disabled={done||!valid}><Check/>Check answer</button>
+ </form>
+}
+function Listen({word}){
+ const [error,E]=useState('')
+ function play(){E('');speak(word,E)}
+ useEffect(()=>{play();return ()=>window.speechSynthesis?.cancel()},[word])
+ return <section className="prompt listen">
+  <small>Listen and type what you hear in Italian</small>
+  <button onClick={play}><Volume2/>Replay</button>{error&&<small role="alert">{error}</small>}
+ </section>
+}
+function Falling({prompt,asked,done,expired}){
+ const track=useRef(),clock=useRef(),token=useRef()
+ useLayoutEffect(()=>{
+  if(done)return
+  const resize=()=>{
+   token.current.parentElement.style.height=token.current.offsetHeight+125+'px'
+  }
+  resize()
+  const observer=new ResizeObserver(resize)
+  observer.observe(token.current)
+  let id
+  function tick(){
+   const fraction=Math.max(0,Math.min(1,(Date.now()-asked)/dropMs))
+   track.current.style.setProperty('--progress',fraction)
+   clock.current.textContent=((1-fraction)*dropMs/1000).toFixed(1)+'s'
+   if(fraction<1)id=requestAnimationFrame(tick)
+  }
+  tick()
+  const t=setTimeout(expired,Math.max(0,asked+dropMs-Date.now()))
+  return ()=>{clearTimeout(t);cancelAnimationFrame(id);observer.disconnect()}
+ },[asked,done])
+ return <section ref={track} className="drop-zone">
+  <div className="row spread"><small>Pick the translation</small><b ref={clock}/></div>
+  <div className="track">
+   {[5,4,3,2,1].map(n=><div className={'band band-'+n} key={n}><span>{n}</span><i/></div>)}
+   <h1 ref={token} className="falling-word">{prompt}</h1>
+  </div>
+ </section>
+}
+function Scramble({word,done,submit}){
+ const source=[...word.normalize('NFC')]
+ const [bank,setBank]=useState(()=>mixedLetters(source.filter(isLetter)))
+ const [picks,setPicks]=useState([])
+ const complete=picks.length===bank.length
+ function select(idx){
+  if(!done)setPicks(prev=>prev.includes(idx)?prev:[...prev,idx])
+ }
+ function remove(j){if(!done)setPicks(prev=>prev.filter((_,k)=>k!==j))}
+ function reshuffle(){
+  setBank(mixedLetters(source.filter(isLetter)))
+  setPicks([])
+ }
+ let slot=0
+ const groups=word.normalize('NFC').split(/\s+/).map(part=>[...part].map(c=>isLetter(c)?{index:slot++}:{fixed:c}))
+ const layout=groups.flatMap((part,k)=>k?[{fixed:' '},...part]:part)
+ const value=layout.map(t=>t.fixed??bank[picks[t.index]]??'').join('')
+ useEffect(()=>{
+  function onKey(e){
+   if(done||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+   if(e.key==='Backspace'){e.preventDefault();remove(picks.length-1);return}
+   if(e.key==='Enter'&&complete){e.preventDefault();submit(value);return}
+   if(!isLetter(e.key))return
+   const idx=bank.findIndex((c,k)=>!picks.includes(k)&&clean(c)===clean(e.key))
+   if(idx>=0){e.preventDefault();select(idx)}
+  }
+  window.addEventListener('keydown',onKey)
+  return ()=>window.removeEventListener('keydown',onKey)
+ })
+ return <div className="scramble">
+  <div className="puzzle">
+   <div className="row spread"><small>{picks.length} / {bank.length} letters</small>
+    <div className="row"><button disabled={done||!picks.length} onClick={()=>setPicks([])}>Clear</button>
+    <button aria-label="Undo letter" disabled={done||!picks.length} onClick={()=>remove(picks.length-1)}><Delete/></button></div>
+   </div>
+   <div className="slots" aria-label="Your answer">
+    {groups.map((part,k)=><div key={k} className="letter-group">
+     {part.map(({index,fixed},j)=>fixed?<span key={j} className="fixed-letter">{fixed}</span>:
+     picks[index]===undefined?<span key={j} className={'slot empty'+(index===picks.length?' next':'')}/>:
+     <button key={j} className="slot" disabled={done} aria-label={'Remove '+bank[picks[index]]} onClick={()=>remove(index)}>{bank[picks[index]]}</button>)}
+    </div>)}
+   </div>
+  </div>
+  <div className="bank">{bank.map((letter,k)=>
+   <button key={k} disabled={done||picks.includes(k)} className={picks.includes(k)?'used':''} onClick={()=>select(k)}>{letter}</button>)}</div>
+  <div className="row submit-puzzle"><button aria-label="Shuffle and clear" title="Shuffle and clear" onClick={reshuffle} disabled={done}><Shuffle/></button>
+   <button disabled={!complete||done} className="primary" onClick={()=>submit(value)}><Check/>Check answer</button></div>
+ </div>
 }

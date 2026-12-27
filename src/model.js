@@ -1,7 +1,7 @@
 export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966','#aaff47','#9db4ff']
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Leggenda']
 export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff']
-export const games=['Blitz','Match','Flashcards','Survival','Gauntlet','Spell it','Scramble','Listen','Falling words']
+export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble','Listen','Falling words']
 export const norm=s=>s.normalize('NFC').trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ')
 export const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 export const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE')
@@ -11,7 +11,13 @@ export const uid=()=>crypto.randomUUID()
 const defaultTags=['Family','Food','Verbs','Phrases','Places','Adjectives','Adverbs']
 export function measure(attempts){
  let n=0,total=0
- for(const a of attempts){const w=({Match:.75,Flashcards:.75,'Spell it':2,Scramble:1.25,Listen:1.25})[a.game]||1;total+=w;if(a.ok)n+=w}
+ // Four XP equal one unit of mastery. Keep the original weights on older events.
+ const legacy={Match:.75,Flashcards:.75,'Spell it':2,Scramble:1.25,Listen:1.25}
+ for(const a of attempts){
+  const w=a.weightXP!=null?a.weightXP/4:(legacy[a.game]||1)
+  total+=w
+  if(a.ok)n+=w
+ }
  const pct=Math.round(100*n/Math.max(12,total))
  return {pct,level:total?Math.min(6,1+[20,40,60,80,95].filter(v=>pct>=v).length):0}
 }

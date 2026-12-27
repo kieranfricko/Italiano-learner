@@ -61,11 +61,11 @@ function Stats({all,attempts,open}){
  <div className="card chart"><div className="row spread"><div><h1 className="lime">{acc(recent)}</h1>Accuracy</div><b>{recent.length} attempts</b></div>
  <svg viewBox="0 0 340 108" width="100%" aria-label="Accuracy over time">{[5,50,95].map(y=><path key={y} d={'M6 '+y+' H334'} stroke="#2a405d" strokeDasharray="3 4"/>)}<polyline points={points.map(([,v],j)=>isNaN(v)?'':(6+j*328/(count-1))+','+(95-v*.9)).join(' ')} fill="none" stroke="var(--lime)" strokeWidth="2"/>{points.map(([d,v],j)=>!isNaN(v)&&<circle key={j} cx={6+j*328/(count-1)} cy={95-v*.9} r="3.6" fill="var(--lime)"><title>{date(d)} · {v}%</title></circle>)}</svg>
  <div className="row spread">{points.map(([d],j)=>(!range||j%3===0)&&<small key={j}>{d.toLocaleDateString('en-US',range?{month:'numeric',day:'numeric'}:{weekday:'short'})}</small>)}</div></div>
- <h2>Word performance</h2><div className="row"><select aria-label="Filter game" value={game} onChange={e=>G(e.target.value)}><option value="">All games</option>{games.map(g=><option key={g}>{g}</option>)}</select><select aria-label="Sort stats" onChange={e=>S(e.target.value)}><option>Weakest</option><option>Most played</option><option>Italian</option></select></div>
+ <h2>Word performance</h2><div className="row"><select aria-label="Filter game" value={game} onChange={e=>G(e.target.value)}><option value="">All games</option>{games.filter(Boolean).map(g=><option key={g}>{g}</option>)}</select><select aria-label="Sort stats" onChange={e=>S(e.target.value)}><option>Weakest</option><option>Most played</option><option>Italian</option></select></div>
  <div className="card"><div className="stat"><b>Word</b><b>Right</b><b>Wrong</b><b>Accuracy</b></div>
  {rows.map(w=><button className="stat" key={w.id} onClick={()=>open({detail:true,id:w.id})}>{w.it}<b className="lime">{w.a.filter(a=>a.ok).length}</b><span>{w.a.filter(a=>!a.ok).length}</span><span>{acc(w.a)}</span></button>)}
  {!rows.length&&<p>Play a game to see your results here.</p>}</div>
- <button className="primary wide" onClick={()=>open({game:2,weak:true})}><Target/>Practice weak words</button></>
+ <button className="primary wide" onClick={()=>open({game:4,weak:true})}><Target/>Practice weak words</button></>
 }
 function Settings({opts,open,close,all,attempts,records,tags,list}){
  const [goal,G]=state(opts.goal),[err,E]=state('')
@@ -98,7 +98,7 @@ export default function Page(){
  if(!store.unlocked())return <Gate/>
  const props={...data,open,m,close,start,go}
  return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
- <main className="site">{config?<Game config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<Library {...props}/>:<Stats {...props}/>}</div>}</main>
+ <main className="site">{config?<Game all={data.all} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<Library {...props}/>:<Stats {...props}/>}</div>}</main>
  {!config&&<nav>{tabs.map((t,j)=>{const Icon=icons[j];return <button key={t} className={tab===j?'active':''} onClick={()=>go(j)}><Icon/>{t}</button>})}</nav>}
  {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.game!==undefined?<Setup {...props}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
  </div>
