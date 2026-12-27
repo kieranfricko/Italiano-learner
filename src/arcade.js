@@ -8,8 +8,15 @@ export const rules={
  4:{description:'Clear up to 100 words. Misses return.',minimum:1,xp:4,reverse:true},
  5:{description:'Type the Italian translation',minimum:1,xp:8},
  6:{description:'Rebuild the Italian word or phrase',minimum:1,xp:5},
- 7:{description:'Type the Italian you hear',minimum:1,xp:8},
- 8:{description:'Pick from six before the word lands',minimum:6,xp:4,board:'Most words cleared',reverse:true}
+ 8:{description:'Pick from six before the word lands',minimum:6,xp:4,board:'Most words cleared',reverse:true},
+ 9:{description:'Race a 20-second fuse',minimum:4,xp:4,board:'Most defused',reverse:true,
+    help:'Start with 20 seconds. Correct answers add 3 seconds. Misses cost 5 seconds. Every 10 correct answers, the bonus drops by half a second, down to 1 second.'},
+ 10:{description:'Remember eight hidden pairs',minimum:8,xp:4,board:'Fewest moves',
+    help:'Flip one Italian card and one English card. Find all eight pairs in as few moves as possible.'},
+ 11:{description:'Steer into the correct lane',minimum:3,xp:4,board:'Farthest drive',reverse:true,
+    help:'Tap a lane, swipe, or use the arrow keys. Cross the line in the correct lane. Each answer takes you 1 km farther and the road gets faster. Three mistakes end the drive.'},
+ 12:{description:'One miss ends your streak',minimum:6,xp:4,board:'Longest streak',reverse:true,
+    help:'Remember the word, then pick the translation from six options. The glimpse gets shorter every five correct answers.'}
 }
 export const blitzMs=60000, dropMs=7500
 export const clean=v=>norm(v).replace(/[.!?…]+$/u,'').trim()
@@ -70,17 +77,23 @@ export function choices(i,word,pool,all=pool){
   const affinity=w=>w.tags.reduce((n,k)=>n+(counts.has(k)?1/counts.get(k):0),0)
   others.sort((a,b)=>affinity(b)-affinity(a))
  }
- return shuffle([word,...others.slice(0,i===8?5:3)])
+ return shuffle([word,...others.slice(0,i===4?3:rules[i].minimum-1)])
 }
 export const duration=r=>r.ms??r.seconds*1000
 export function timer(ms){
  const tenths=Math.floor(Math.max(0,ms)/100)
  return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+'.'+tenths%10
 }
-export const metric=(i,r)=>i===1?duration(r):r.score
-export const display=(i,r)=>i===1?timer(duration(r)):i===8?r.score+(r.score===1?' word':' words'):String(r.score)
+export const lowerWins=i=>i===1||i===10
+export const metric=(i,r)=>i===1?duration(r):i===10?r.count:r.score
+export const display=(i,r)=>i===1?timer(duration(r)):i===10?r.count+' moves':i===11?r.score+' km':
+ (i===8||i===12)?r.score+(r.score===1?' word':' words'):String(r.score)
 export function topFive(records,i){
- const value=r=>metric(i,r)*(i===1?1:-1)
- return records.filter(r=>r.game===games[i]&&(i!==1||r.score===10))
-  .sort((a,b)=>value(a)-value(b)||b.at-a.at).slice(0,5)
+ const value=r=>metric(i,r)*(lowerWins(i)?1:-1)
+ return records.filter(r=>r.game===games[i]&&(i!==1||r.score===10)&&(i!==10||r.score===8))
+  .sort((a,b)=>value(a)-value(b)||(i===10?duration(a)-duration(b):0)||b.at-a.at).slice(0,5)
 }
+export const bonus=score=>Math.max(1,3-Math.floor(score/10)*.5)
+export const peekTime=score=>Math.max(550,2000-200*Math.floor(score/5))
+export const driveTime=score=>Math.max(2050,5800-score*145)
+export const xpChange=(i,ok)=>ok?rules[i].xp:i===5?0:-rules[i].xp/2

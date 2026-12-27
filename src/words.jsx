@@ -1,8 +1,8 @@
 import {useState as state} from 'react'
-import {Search,Plus,Volume2,Star,Pencil,Trash2,RotateCcw,ArrowDownWideNarrow} from 'lucide-react'
+import {Search,Plus,Star,Pencil,Trash2,RotateCcw,ArrowDownWideNarrow} from 'lucide-react'
 import {norm,levels,colors,acc,date,uid,palette} from './model'
 import {add} from './store'
-import {speak} from './play'
+import {games,signed} from './model'
 const active=tags=>Object.entries(tags).filter(([,t])=>!t.hidden)
 const toggle=(a,id)=>a.includes(id)?a.filter(k=>k!==id):[...a,id]
 export function Chips({tags,ids,remove}){
@@ -57,9 +57,9 @@ export function Editor({m,tags,all,close}){
 export function Detail({m,all,tags,open}){
  const w=all.find(w=>w.id===m.id)
  if(!w)return 'Word unavailable'
- return <><h2>{w.it}</h2><p>{w.en}</p><Chips tags={tags} ids={w.tags}/><div className="row"><button onClick={()=>speak(w.it)}><Volume2/>Listen</button><button onClick={()=>open({edit:true,id:w.id})}><Pencil/>Edit</button></div>
+ return <><h2>{w.it}</h2><p>{w.en}</p><Chips tags={tags} ids={w.tags}/><div className="row"><button onClick={()=>open({edit:true,id:w.id})}><Pencil/>Edit</button></div>
  <h3 style={{color:colors[w.level]}}>{levels[w.level]} · {w.pct}%</h3><progress value={w.pct} max="100"/><p>{w.level<6?([0,20,40,60,80,95][w.level]-w.pct||'One attempt')+(w.level?'%':'')+' to '+levels[w.level+1]:'Highest level'}</p>
- <h3>Attempt history · {acc(w.attempts)}</h3>{w.attempts.map((a,i)=><div key={i} className="line spread row"><small>{new Date(a.at).toLocaleString()}</small>{a.game}<b className={a.ok?'lime':'bad'}>{a.ok?'Right':'Wrong'}</b></div>)}
+ <h3>Attempt history · {acc(w.attempts)}</h3>{w.attempts.map((a,i)=><div key={i} className="line spread row"><small>{new Date(a.at).toLocaleString()}</small>{games.includes(a.game)?a.game:"Earlier game"}<b className={a.ok?'lime':'bad'}>{a.ok?'Right':'Wrong'}{a.delta!=null?' · '+signed(a.delta):''}</b></div>)}
  {!w.attempts.length?<p>Play a round to record your first attempt.</p>:<button onClick={()=>confirm('Reset statistics for this word?')&&add('reset',w.id)}>Reset word statistics</button>}</>
 }
 export function Words({all,tags,open}){
@@ -68,7 +68,7 @@ export function Words({all,tags,open}){
  return <><div className="row spread wrap"><h1>Words <small>{rows.length}</small></h1><div className="row"><button onClick={()=>open({edit:true})}><Plus/>Add</button><button className="primary" onClick={()=>open({bulk:true})}>Bulk add</button></div></div>
  <div className="filters"><input type="search" placeholder="Search Italian or English" value={q} onChange={e=>Q(e.target.value)}/><select aria-label="Filter tag" value={tag} onChange={e=>T(e.target.value)}><option value="">All tags</option>{active(tags).map(([id,v])=><option value={id} key={id}>{v.name}</option>)}</select><select aria-label="Sort" value={sort} onChange={e=>S(e.target.value)}>{['Newest','Italian','Tag','Accuracy','Mastery','Last practiced'].map(x=><option key={x} value={x}>Sort · {x}</option>)}</select><button aria-label="Favorites" className={fav?'on':''} onClick={()=>F(!fav)}><Star/></button></div>
  <div className="grid">{rows.map(w=><article className="card" key={w.id}>
- <div className="row spread"><span style={{color:colors[w.level]}}>{levels[w.level]} · {w.pct}%</span><div className="row actions"><button aria-label="Speak" onClick={()=>speak(w.it)}><Volume2/></button><button aria-label="Favorite" onClick={()=>add('words',[{id:w.id,fav:!w.fav}])}><Star fill={w.fav?'gold':'none'}/></button><button aria-label="Edit" onClick={()=>open({edit:true,id:w.id})}><Pencil/></button></div></div>
+ <div className="row spread"><span style={{color:colors[w.level]}}>{levels[w.level]} · {w.pct}%</span><div className="row actions"><button aria-label="Favorite" onClick={()=>add('words',[{id:w.id,fav:!w.fav}])}><Star fill={w.fav?'gold':'none'}/></button><button aria-label="Edit" onClick={()=>open({edit:true,id:w.id})}><Pencil/></button></div></div>
  <button className="pair" onClick={()=>open({detail:true,id:w.id})}><b>{w.it}</b><span>{w.en}</span></button>
  <Chips tags={tags} ids={w.tags}/><div className="row spread line"><small>Accuracy<br/>{acc(w.attempts)}</small><small>Added<br/>{date(w.added)}</small><small>Last practiced<br/>{date(w.attempts[0]?.at)}</small></div></article>)}</div>
  {!rows.length&&<p>{all.length?'No matching words. Try another filter.':'Add your first word or use Bulk add to paste a list.'}</p>}</>

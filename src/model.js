@@ -1,7 +1,7 @@
 export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966','#aaff47','#9db4ff']
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Leggenda']
 export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff']
-export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble','Listen','Falling words']
+export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek']
 export const norm=s=>s.normalize('NFC').trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ')
 export const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 export const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE')
@@ -9,17 +9,25 @@ export const date=t=>t?new Date(t).toLocaleDateString('en-US',{month:'short',day
 export const acc=a=>a.length?Math.round(100*a.filter(t=>t.ok).length/a.length)+'%':'—'
 export const uid=()=>crypto.randomUUID()
 const defaultTags=['Family','Food','Verbs','Phrases','Places','Adjectives','Adverbs']
+// Reproduce pre-update mastery once, then apply the new signed XP in play order.
+const legacyWeights={Match:3,Flashcards:3,'Spell it':8,Scramble:5,Listen:5}
+export const earned=a=>a.delta??(a.ok?(a.weightXP??legacyWeights[a.game]??4):0)
+export const signed=n=>(n>0?'+':'')+n
 export function measure(attempts){
- let n=0,total=0
- // Four XP equal one unit of mastery. Keep the original weights on older events.
- const legacy={Match:.75,Flashcards:.75,'Spell it':2,Scramble:1.25,Listen:1.25}
+ let total=0,correct=0
+ const modern=[]
  for(const a of attempts){
-  const w=a.weightXP!=null?a.weightXP/4:(legacy[a.game]||1)
-  total+=w
-  if(a.ok)n+=w
+  if(a.delta!=null){modern.push(a);continue}
+  const xp=a.weightXP??legacyWeights[a.game]??4
+  total+=xp
+  if(a.ok)correct+=xp
  }
- const pct=Math.round(100*n/Math.max(12,total))
- return {pct,level:total?Math.min(6,1+[20,40,60,80,95].filter(v=>pct>=v).length):0}
+ let pct=Math.round(100*correct/Math.max(48,total)),peak=pct
+ for(const a of modern.sort((a,b)=>a.at-b.at)){
+  pct=Math.min(100,Math.max(0,pct+a.delta))
+  peak=Math.max(peak,pct)
+ }
+ return {pct,peak,level:attempts.length?1+[20,40,60,80,95].filter(v=>pct>=v).length:0}
 }
 export function derive(events){
  const words={},tags={},records=[],opts={goal:20,motion:true}
