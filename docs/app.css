@@ -668,3 +668,75 @@ body:has(.mode-15) header{display:none}
 .td-burst{color:#cefc6b;text-shadow:0 0 12px #dbff5c66}
 @media(prefers-reduced-motion:no-preference){.td-burst{animation:td-bonus .44s ease-out}}
 @keyframes td-bonus{0%{opacity:.45;transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* Borgo workshop and enemy guide */
+.td-shop{grid-template-rows:repeat(5,minmax(0,1fr)) clamp(39px,9dvh,62px)}
+.td-up{grid-area:2/2/4/3;display:flex;flex-direction:column;gap:clamp(4px,1.2dvh,12px);background:linear-gradient(155deg,#23435a,#0b1a2e);border:1px solid #6c949c77;border-radius:14px;padding:clamp(6px,1.1dvh,14px);min-height:0;overflow:auto;overscroll-behavior:contain;font-size:clamp(12px,1.35vw,18px);line-height:1.23}
+.td-up>*{flex:none}
+.td-title,.td-aim,.td-nums,.td-path strong{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.td-title img{height:clamp(34px,8dvh,80px);width:auto}
+.td-title div{flex:1}
+.td-title strong{font-size:1.2em}
+.td-up small{display:block;color:#d6ebf2;font-size:.88em;font-weight:550}
+.td-title button,.td-aim button{padding:0;width:clamp(30px,7dvh,44px);height:clamp(30px,7dvh,44px)}
+.td-aim{background:#0c2234;border-radius:10px;color:#ffe292}
+b.td-aim{justify-content:center;padding:5px}
+.td-aim button{font-size:1.6em}
+.td-info{color:#c2dfe4;font-size:.95em}
+.td-nums{font-size:.87em;color:#adcada;text-align:center;padding:3px 0}
+.td-nums span{flex:1}
+.td-nums b{display:block;font-size:1.23em;color:#fff}
+.td-up .td-path,.td-max{display:block;text-align:left;padding:clamp(6px,1.3dvh,12px);border:1px solid #5fc19a;background:linear-gradient(135deg,#186056,#134444);border-radius:10px}
+.td-up .td-path:disabled{opacity:1;background:#273a50;border-color:#516373}
+.td-path em{font-style:normal;color:#ffe090}
+.td-path:disabled em{color:#ffb09b}
+.td-path small,.td-max small{margin-top:3px}
+.td-up .td-sell{margin-top:auto;background:#773636;color:#ffe2ce;min-height:clamp(32px,8dvh,46px)}
+.td-hp{display:flex;align-items:center;justify-content:flex-start;gap:3px;background:#091b2cdb;border-radius:11px;min-width:0;padding:1px 7px}
+.td-hp b{font-size:11px;color:#ffac9e}
+.td-hp span{display:grid;justify-items:center;font-size:clamp(10px,1.15vw,14px);font-weight:750;line-height:1;min-width:22px}
+.td-hp img{height:clamp(22px,5.3dvh,40px)}
+.td-chief{color:#ffd36b}
+.td-wait{height:4px;background:#abef58;border-radius:6px;animation:td-next var(--wait) linear forwards;transform-origin:left}
+@keyframes td-next{to{transform:scaleX(0)}}
+.td-options .td-good:disabled{background:#1aab64;color:white;border-color:#a2ffb2}
+@media(max-width:1050px){
+ .td-tools:has(.td-hp span:nth-child(5)) button span{display:none}
+ .td-tools:has(.td-hp span:nth-child(5)) button svg{width:21px;height:21px}
+}
+@media(orientation:landscape) and (max-height:450px){
+ .td{grid-template-columns:minmax(0,1fr) clamp(174px,26vw,248px)}
+ .td-shop button{font-size:clamp(10px,1.4vw,14px)}
+ .td-shop .td-go{font-size:16px}
+ .td-up{gap:4px;padding:6px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ .td-up{gap:2px;padding:4px;font-size:11px}
+ .td-up .td-path{padding:4px}
+ .td-title img{height:29px}
+ .td-nums{padding:0}
+ .td-shop button img{width:24%}
+}
+@media(max-width:740px){
+ .td-tools button span{display:none}
+ .td-tools button svg{width:19px;height:19px}
+ .td-hp{gap:1px;padding:0 4px}
+ .td-hp span{min-width:20px}
+}
+@media(orientation:portrait){
+ .td-shop{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr)) 44px;gap:3px}
+ .td-shop button{font-size:clamp(10px,2.9vw,14px);padding:1px}
+ .td-shop .td-go{grid-column:1/-1;font-size:16px}
+ .td-up{grid-area:4/1/5/2;gap:4px;font-size:13px}
+ .td-up .td-path{padding:6px}
+ .td-up .td-path small{margin-top:0}
+ .td-up .td-title img{height:36px}
+ .td-up .td-aim button{height:32px}
+ .td-nums span b{display:inline;margin-left:5px}
+ .td-hp img{height:23px}
+}
+.td-hp span+span{border-left:1px solid #ffffff26;padding-left:3px}
+@media(max-width:740px){.td-hp span+span{padding-left:2px}.td-hp{gap:2px}}
+@media(orientation:landscape) and (min-height:600px){
+ .td-up{gap:16px;padding:14px}.td-title img{height:84px}
+ .td-up .td-path,.td-max{padding-block:16px}
+}

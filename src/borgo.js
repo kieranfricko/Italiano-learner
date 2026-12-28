@@ -1,17 +1,23 @@
 // Simulation units are grass squares and seconds. All state is serializable.
 export const towers=[
- ['Arcieri',45,9,.49,3.15,'Frecce rapide','Cecchino','Doppia freccia','+180% danni e più gittata','Colpisce due bersagli'],
- ['Cannone',90,37,1.6,3.35,'Esplosione ad area','Bombarda','Raffica','Esplosione molto più ampia','Spara due volte più spesso'],
- ['Gelo',65,7,.97,2.85,'Rallenta un gruppo','Bufera','Permafrost','Area doppia','Rallenta quasi del tutto per 1 s'],
- ['Fuoco',105,18,.72,2.8,'Brucia per 3 secondi','Inferno','Vulcano','Doppio danno da bruciatura','Incendia un gruppo'],
- ['Fulmine',145,20,.84,3.1,'Salta tra 3 nemici','Tempesta','Tuono','Salta tra 6 nemici','Raddoppia i danni'],
- ['Balestra',115,60,1.44,4.55,'Colpisce il più forte','Gigante','Gemella','Triplo danno ai capi','Due bersagli per colpo'],
- ['Caserma',85,12,.74,2.5,'Un soldato trattiene un nemico','Legione','Paladino','Tre soldati in campo','Blocca più a lungo e triplica i danni'],
- ['Veleno',95,12,.65,3.25,'Veleno per 4 secondi','Peste','Cicuta','Avvelena un gruppo','Triplo danno del veleno']
+ ['Arcieri',45,9,.49,3.15,'Fast single shots','Tiro lungo','Doppia freccia','Longer range and 2.8× damage','Hit two enemies at once'],
+ ['Cannone',90,37,1.6,3.35,'Blast clustered enemies','Bombarda','Raffica','Nearly double the blast radius','Fire twice as often'],
+ ['Gelo',65,7,.97,2.85,'Slow a group for 1.5s','Bufera','Permafrost','Double the slow radius','Nearly stop enemies for 1s'],
+ ['Fuoco',105,18,.72,2.8,'Burn a target for 3s','Inferno','Vulcano','Double the burn damage','Set a whole group on fire'],
+ ['Fulmine',145,20,.84,3.1,'Chain lightning hits 3 enemies','Tempesta','Tuono','Chain to 6 enemies','Double each lightning hit'],
+ ['Balestra',115,60,1.44,4.55,'Heavy bolts against tough enemies','Gigante','Gemella','Triple damage against bosses','Fire two bolts per shot'],
+ ['Caserma',85,12,.74,2.5,'A soldier holds back one enemy','Legione','Paladino','Hold back 3 enemies at once','Longer hold and triple damage'],
+ ['Veleno',95,12,.65,3.25,'Poison one enemy for 4s','Peste','Cicuta','Spread poison to a group','Triple poison damage'],
+ ['Cecchino',80,6,.55,Infinity,'Light shots anywhere on the map','Mirino','Rimbalzo','Every third shot deals 5× damage','Ricochet to two nearby enemies'],
+ ['Spine',60,13,.9,2.15,'Shoot spikes in 8 directions','Riccio','Spiedini','Fire in 16 directions','Pierce every enemy in each line']
 ]
-export const hues=['#59cf73','#92a9c5','#78eaff','#ff7439','#c397ff','#fabe47','#ff6983','#beea53']
+export const hues=['#59cf73','#92a9c5','#78eaff','#ff7439','#c397ff','#fabe47','#ff6983','#beea53','#66ebd2','#ff9272']
 export const foes=[['Mazzapegul',1,1],['Monaciello',.72,1.48],['Orco',2.55,.71],['Janara',1.3,1.18],['Lupo mannaro',1.05,1.63],['Basilisco',3.1,.87]]
 export const bosses=['Il re dei folletti','La grande Janara','Il principe degli orchi','Il lupo della luna','Il drago di Terni']
+export const health=(w,i,boss=false)=>(26+5*w)*1.082**(w-1)*(boss?10:foes[i][1])
+export const bossIndex=w=>[0,3,2,4,5][(w/10-1)%5]
+export const targets=['First','Last','Strongest','Closest']
+export const priority=t=>t.target??(t.i===5?2:0)
 export const road=[[ -1,2],[4,2],[4,7],[8,7],[8,1],[13,1],[13,6],[16,6]]
 export const path=[]
 for(let i=1;i<road.length;i++){
@@ -79,19 +85,41 @@ function shoot(s,t,dt){
  const {power,delay,range}=stats(t),i=t.i,a=t.branch===1,b=t.branch===2
  const near=s.foes.filter(e=>e.hp>0&&dist(t,e)<=range)
  if(!near.length)return
- if(i===5)near.sort((l,r)=>r.hp-l.hp)
+ if(i===9){
+  t.cd=delay
+  const rays=a?16:8
+  // Each enemy belongs to at most one spike lane in this volley.
+  const lanes=Array.from({length:rays},()=>[])
+  for(const e of near){
+   const j=(Math.round(Math.atan2(e.y-t.y,e.x-t.x)*rays/(2*Math.PI))+rays)%rays
+   const angle=j*2*Math.PI/rays
+   if(Math.abs((e.x-t.x)*Math.sin(angle)-(e.y-t.y)*Math.cos(angle))<.43)lanes[j].push(e)
+  }
+  lanes.forEach((lane,j)=>{
+   lane.sort((x,y)=>dist(t,x)-dist(t,y))
+   for(const e of b?lane:lane.slice(0,1))hurt(s,e,power,t)
+   const angle=j*2*Math.PI/rays,length=(!b&&lane.length)?dist(t,lane[0]):range
+   s.fx.push({kind:'spike',life:.23,x:t.x,y:t.y,dx:Math.cos(angle)*length,dy:Math.sin(angle)*length})
+  })
+  return
+ }
+ if(priority(t)===1)near.reverse()
+ if(priority(t)===2)near.sort((l,r)=>r.hp-l.hp)
+ if(priority(t)===3)near.sort((l,r)=>dist(t,l)-dist(t,r))
+ if(i===8)t.shots=(t.shots||0)+1
  const first=near[0],area=i===1?(a?2:1.08):i===2?(a?2.1:1.05):i===3&&b||i===7&&a?1.23:0
  const victims=area?s.foes.filter(e=>e.hp>0&&dist(e,first)<=area):near.slice(0,i===4?(a?6:3):i===6&&a?3:b&&(i===0||i===5)?2:1)
+ if(i===8&&b)victims.push(...near.slice(1).filter(e=>dist(first,e)<=2.5).sort((l,r)=>dist(first,l)-dist(first,r)).slice(0,2))
  t.cd=delay
  if(area)s.fx.push({x:first.x,y:first.y,life:.32,kind:'ring',area,i})
  let from=t
  for(const e of victims){
   if(!area||e===first)s.fx.push({x:e.x,y:e.y,ox:from.x,oy:from.y,life:.17,kind:'shot',i})
-  if(i===4)from=e
+  if(i===4||i===8)from=e
   if(i===2){e.slow=1.5;if(b)e.stop=Math.max(e.stop,1)}
   if(i===6)e.stop=Math.max(e.stop,b?1.5:.54)
   if(i===3||i===7)e[i===3?'burn':'toxin']={left:i===3?3:4,power:power*(i===3?(a?1.6:.8):(b?3:1)),idx:s.towers.indexOf(t)}
-  hurt(s,e,power*(i===5&&a&&e.boss?3:1),t)
+  hurt(s,e,power*(i===5&&a&&e.boss?3:i===8&&a&&t.shots%3===0?5:1),t)
  }
 }
 export function tick(s,dt){
@@ -101,8 +129,8 @@ export function tick(s,dt){
  const w=s.wave
  if(s.sent<s.toSend&&s.wait<=0){
   const boss=w%10===0&&s.sent===s.toSend-1
-  const i=boss?[0,3,2,4,5][(w/10-1)%5]:(s.sent*7+w+Math.floor(s.sent/3))%Math.min(6,1+Math.floor((w-1)/3))
-  const max=(26+5*w)*1.082**(w-1)*(boss?10:foes[i][1])
+  const i=boss?bossIndex(w):(s.sent*7+w+Math.floor(s.sent/3))%Math.min(6,1+Math.floor((w-1)/3))
+  const max=health(w,i,boss)
   s.foes.push({i,boss,max,hp:max,speed:(boss?.94:foes[i][2]*1.62)*(1+Math.min(.95,w*.019)),p:0,x:-1,y:2,stop:0,slow:0,flash:0,id:++s.serial})
   s.sent++;s.wait=Math.max(.29,1.12-w*.032)
  }

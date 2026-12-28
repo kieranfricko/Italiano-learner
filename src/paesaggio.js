@@ -124,7 +124,20 @@ export function fort(i,lv=1,branch=0){
  box(-6,1,12,15,'#513339',ink,5)
  box(-20,-17,40,9,h,ink)
  if(lv>1){box(-19,12,38,5,gold,ink);flag(-16,-17)}
- if(i===0||i===6){
+ if(i===8){
+  oval(-4,-24,13,12,'#324451',ink)
+  poly([[-9,-18],[20,-36]],null,ink,8)
+  poly([[-9,-19],[20,-37]],null,h,3)
+  oval(0,-30,7,7,h,ink);oval(2,-32,2,2,cream)
+  box(-15,-15,30,5,'#438977',ink)
+ }else if(i===9){
+  for(let n=0;n<8;n++){
+   c.save();c.translate(0,-21);c.rotate(n*Math.PI/4)
+   poly([[-5,-12],[0,-24],[5,-12]],cream,ink,2);c.restore()
+  }
+  oval(0,-21,15,15,'#cc4933',ink);oval(0,-21,10,10,h,ink)
+  oval(0,-21,4,4,gold,ink)
+ }else if(i===0||i===6){
   box(-15,-31,30,15,'#efc891',ink)
   poly([[-21,-27],[0,-44],[21,-27]],h,ink)
   box(-5,-24,10,8,ink)
@@ -185,7 +198,12 @@ export function renderer(canvas){
   if(mode!=null)for(let x=0;x<18;x++)for(let y=0;y<10;y++)if(available(s,x,y))
    box(x*50+2,y*50+2,46,46,'#eaffb944','#faffceaa',5)
   const focus=selected||(hover&&mode!=null&&available(s,hover.x,hover.y)?{...hover,lv:1,i:mode}:null)
-  if(focus)here(focus,()=>oval(0,0,50*stats(focus).range,50*stats(focus).range,'#1a546830','#fffbd4',2))
+  if(focus){
+   const r=stats(focus).range*50
+   if(Number.isFinite(r))here(focus,()=>oval(0,0,r,r,'#1a546830','#fffbd4',2))
+   else box(3,3,894,494,'#1a546824','#9effeb',12)
+   here(focus,()=>box(-24,-24,48,48,'#fff5a433',cream,8))
+  }
   for(const v of s.towers)here(v,()=>fort(v.i,v.lv,v.branch))
   here(s.hero,()=>{creature(0,t,true);poly([[-6,-34],[6,-34],[0,-28]],gold,ink,1.3)})
   for(const e of s.foes)here(e,()=>local(0,Math.sin(t*10+e.id)*2,e.boss?1.55:.97,()=>{
@@ -198,9 +216,15 @@ export function renderer(canvas){
   }))
   for(const f of s.fx)here(f,()=>{
    const col=hues[f.i]||gold
-   if(f.kind==='shot'){
+   if(f.kind==='spike'){
+    const m=1-f.life/.23
+    c.translate(50*f.dx*m,50*f.dy*m);c.rotate(Math.atan2(f.dy,f.dx))
+    poly([[-7,-4],[8,0],[-7,4]],cream,ink,1.6)
+   }else if(f.kind==='shot'){
     const x=50*(f.ox-f.x),y=50*(f.oy-f.y)-20
-    if(f.i===4)poly([[x,y],[x*.6-7,y*.6],[x*.4+7,y*.4],[0,0]],null,'#f9eeff',4)
+    if(f.i===8){
+     c.globalAlpha=f.life/.17;poly([[x,y],[0,0]],null,'#233341',4);poly([[x,y],[0,0]],null,col,2)
+    }else if(f.i===4)poly([[x,y],[x*.6-7,y*.6],[x*.4+7,y*.4],[0,0]],null,'#f9eeff',4)
     else if(f.i===6)local(x*.36,y*.36,1,()=>creature(1,t,true))
     else{const q=f.life/.17;poly([[x*(q+.11),y*(q+.11)],[x*q,y*q]],null,cream,4);oval(x*q,y*q,6,6,col,ink,1.6)}
    }else{
