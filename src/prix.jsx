@@ -17,7 +17,7 @@ export function CupSetup({all,tags,cup,start}){
  }
  return <><h2><Flag/>Arcade Grand Prix</h2>
  <button className="primary wide" disabled={!valid&&!cup} onClick={play}><Play/>{cup?'Resume Grand Prix':'Play game'}</button>
- <p>Five events · 14 simulated opponents · 10 questions each. Most correct wins each event. Faster time breaks ties. Standings save after each event.</p>
+ <p>Five events · 14 simulated opponents · Up to 10 questions each. Most correct wins each event. Faster time breaks ties. Standings save after each event.</p>
  <small>Points by place · 25 / 20 / 16 / 13 / 11 / 10 / 9 / 8 / 7 / 6 / 5 / 4 / 3 / 2 / 1. Overall ties use wins, then latest finish.</small>
  {!cup&&<><h3>Choose tags</h3><div className="chips"><button className={!sel.length?'on':''} onClick={()=>S([])}>All words</button>
  {Object.entries(tags).filter(([,t])=>!t.hidden).map(([id,t])=><button key={id} className={sel.includes(id)?'on':''} onClick={()=>S(sel.includes(id)?sel.filter(x=>x!==id):[...sel,id])}>{t.name}</button>)}</div></>}
@@ -64,6 +64,7 @@ export function Prix({config,all,exit,Game,records,attempts}){
  {done?<div className="podium">{[1,0,2].map(j=><div key={j}><Driver d={rows[j]}/>{rows[j].name}<b>{j+1}</b></div>)}</div>:<>
  <button className="wide primary" disabled={pool.length<10} onClick={launch}><Flag/>Round {next+1} · {games[i]}</button>
  {pool.length<10&&<p>Restore 10 eligible words or retire from this cup.</p>}
+ {i===11&&<p>Traffic Control · Dodge, then translate. First mistake or 10 km ends this event for each driver.</p>}
  <div className="circuit">{gp.races.map((k,j)=><span key={k} className={j===next?'lime':''}>{j<next?'✓ ':''}{games[k]}</span>)}</div></>}
  </div>
  <div className="stand-row labels"><span>#</span><span>Driver</span><span>Finish</span><span>Right</span><span>Time</span><span>Pts</span></div>

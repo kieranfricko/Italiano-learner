@@ -72,8 +72,19 @@ export function race(cup,result){
  const rows=cup.drivers.map((d,id)=>{
   if(d.me)return {id,score:result.score,ms:result.ms}
   const chance=Math.min(.99,d.skill/100+(Math.random()-.5)*.16)
+  if(i===11){
+   let score=0,ms=0
+   while(score<10){
+    ms+=Math.max(900,2100-score*65)
+    if(Math.random()<.13*(1-chance)){ms+=500;break}
+    ms+=1200+(1-chance)*2200+Math.random()*1500
+    if(Math.random()>=chance){ms+=1100;break}
+    score++;ms+=420
+   }
+   return {id,score,ms:Math.round(ms)}
+  }
   const score=Array.from({length:10},()=>Math.random()<chance).filter(Boolean).length
-  const pace=i===11?5.4:i===19?1.3:i===0?1.65:2.3
+  const pace=i===19?1.3:i===0?1.65:2.3
   const ms=Math.round(10000*pace*(1.4-chance*.5+Math.random()*.35))
   return {id,score,ms}
  }).sort((a,b)=>b.score-a.score||a.ms-b.ms).map((r,j)=>({...r,place:j+1,points:points[j]}))

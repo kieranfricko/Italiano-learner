@@ -22,8 +22,8 @@ export const rules={
     help:'Start with 20 seconds. Correct answers add 3 seconds. Misses cost 5 seconds. Every 10 correct answers, the bonus drops by half a second, down to 1 second.'},
  10:{description:'Remember eight hidden pairs',minimum:8,xp:4,board:'Fewest moves',
     help:'Flip one Italian card and one English card. Find all eight pairs in as few moves as possible.'},
- 11:{description:'Steer into the correct lane',minimum:3,xp:4,board:'Farthest drive',reverse:true,
-    help:'Tap a lane, swipe, or use the arrow keys. Cross the line in the correct lane. Each answer takes you 1 km farther and the road gets faster. Three mistakes end the drive.'},
+ 11:{description:'Endless run · One life',minimum:3,xp:4,board:'Farthest drive',reverse:true,
+    help:'Dodge the barrier, then steer into the translation. Tap a lane, swipe, or use ← and →. Cross now locks your answer. Each correct answer adds 1 km. One mistake ends your run. Crashes cost no word XP.'},
  12:{description:'One miss ends your streak',minimum:6,xp:4,board:'Longest streak',reverse:true,
     help:'Remember the word, then pick the translation from six options. The glimpse gets shorter every five correct answers.'}
 }
@@ -99,7 +99,7 @@ export const display=(i,r)=>i===21?r.score+(r.score===1?' wave':' waves'):i===20
  (i===8||i===12)?r.score+(r.score===1?' word':' words'):String(r.score)
 export function topFive(records,i){
  const value=r=>metric(i,r)*(lowerWins(i)?1:-1)
- return records.filter(r=>!r.exhibition&&r.game===games[i]&&(i!==1||r.score===10)&&(i!==10||r.score===8))
+ return records.filter(r=>!r.exhibition&&r.game===games[i]&&(i!==11||r.trafficVersion===2)&&(i!==1||r.score===10)&&(i!==10||r.score===8))
   .sort((a,b)=>value(a)-value(b)||([10,19].includes(i)?duration(a)-duration(b):0)||b.at-a.at).slice(0,5)
 }
 export const bonus=score=>Math.max(1,3-Math.floor(score/10)*.5)
