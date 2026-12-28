@@ -132,11 +132,19 @@ export default function Page(){
  const data=useMemo(()=>derive(store.events()),[rev])
  const [initialStatsTab,statsTab]=state(0)
  const close=()=>open(null),go=(t,section=0)=>{statsTab(section);T(t);window.scrollTo(0,0)}
- function start(c){close();C(c);window.scrollTo(0,0)}
+ const played=i=>{
+  const at=data.lastPlay.get(games[i])
+  return at!=null&&day(at)===today
+ }
+ function start(c){
+  const i=c.trial??c.i
+  if(!c.dailyKey&&!played(i))store.add('start',{game:games[i]})
+  close();C(c);window.scrollTo(0,0)
+ }
  if(!store.unlocked())return <Gate/>
  const props={...data,today,open,m,close,start,go,initialStatsTab}
  return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
- <main className="site">{config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={data.all} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><Library {...props}/><TrialCards all={data.all} open={open}/></>:<Stats {...props}/>}</div>}</main>
+ <main className="site">{config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={data.all} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><Library {...props} played={played}/><TrialCards all={data.all} open={open} played={played}/></>:<Stats {...props}/>}</div>}</main>
  {!config&&<nav>{tabs.map((t,j)=>{const Icon=icons[j];return <button key={t} className={tab===j?'active':''} onClick={()=>go(j)}><Icon/>{t}</button>})}</nav>}
  {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.mastery?<MasteryBreakdown all={data.all}/>:m.game>=16?<DailySetup {...props}/>:m.game===13||m.game===14?<TrialSetup {...props}/>:m.game!==undefined?<Setup {...props}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
  </div>

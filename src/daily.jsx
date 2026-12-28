@@ -8,7 +8,7 @@ import {fold,poolFor,deckFor,line,gradeLetters,keyFor} from './puzzles'
 export function DailyCards({open,daily,today}){
  return <div className="dailies">{[16,17].map(i=>{
  const r=daily[keyFor(i,today)],Icon=i===16?LetterText:Search
- return <button className={'day-card daily'+i} key={i} onClick={()=>open({game:i})}>
+ return <button className={'day-card daily'+i} data-unplayed={!r||undefined} key={i} onClick={()=>open({game:i})}>
   <Icon/><span><small>DAILY · {i===16?'6 GUESSES':'12 WORDS'}</small><strong>{games[i]}</strong>
   <b>{r?.done?<><CheckCircle2 size={15}/> Played today · {i===17?timer(r.ms):r.win?r.moves.length+'/6':'Unsolved'}</>:r?'Resume · '+r.moves.length+(i===16?' guesses':' found'):'Not played today →'}</b></span>
  </button>})}</div>

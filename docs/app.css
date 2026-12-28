@@ -526,3 +526,7 @@ body:has(.mode-15) header{display:none}
  .serpente{padding-inline:5px}
  .snake-panel{margin-inline:-5px}
 }
+
+/* Keep untouched games fully readable and playable. */
+.site button[data-unplayed]{filter:grayscale(1)}
+@media(hover:hover){.site button[data-unplayed]:hover{filter:grayscale(1) brightness(1.15)}}

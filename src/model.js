@@ -72,7 +72,7 @@ export function measure(attempts){
  return {pct,peak,legendAt,passedAt,trophyAt,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
 }
 export function derive(events){
- const words={},tags={},daily={},records=[],opts={goal:20,motion:true}
+ const words={},tags={},daily={},lastPlay=new Map(),records=[],opts={goal:20,motion:true}
  defaultTags.forEach((name,j)=>{tags[name]={name,color:palette[j]}})
  // Recover saved edits to former built-ins, including attempts before their first edit.
  // A favorite, deletion or practice event by itself must never recreate a sample.
@@ -81,6 +81,8 @@ export function derive(events){
  }
  for(const {type,data:d,at} of events){
  if(type==='words')for(const w of d)if(words[w.id])Object.assign(words[w.id],w)
+ if((type==='start'||type==='attempt'||type==='record')&&d?.game)
+  lastPlay.set(d.game,Math.max(at,lastPlay.get(d.game)||0))
  if(type==='tag')tags[d.id]=d
  if(type==='settings')Object.assign(opts,d)
  if(type==='attempt'&&words[d.word]){
@@ -114,7 +116,7 @@ export function derive(events){
  w.tags=[...new Set(w.tags.map(k=>tags[k]?.merge||k))].filter(k=>tags[k]&&!tags[k].hidden)
  w.attempts.sort((a,b)=>b.at-a.at);Object.assign(w,measure(w.attempts))
  }
- return {list,tags,opts,daily,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
+ return {list,tags,opts,daily,lastPlay,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
 }
 export function pick(pool,n){
  const a=pool.map(w=>({w,k:-Math.log(Math.random())/([25,25,20,15,10,5,2,1][w.level])}))

@@ -22,10 +22,10 @@ export function Board({i,records,current}){
   })}
  </section>
 }
-export function Library({open,records,daily,today}){
+export function Library({open,records,daily,today,played}){
  return <><h1>Games</h1><DailyCards {...{open,daily,today}}/><div className="arcade">{[15,0,1,9,10,11,12,3,4,5,6,8].map(i=>{
   const Icon=icons[i],best=topFive(records,i)[0]
-  return <button key={i} className={'tile t'+i} onClick={()=>open({game:i})}><Icon className="art"/>
+  return <button key={i} className={'tile t'+i} data-unplayed={!played(i)||undefined} onClick={()=>open({game:i})}><Icon className="art"/>
    <section><h2>{games[i]}</h2><span>{rules[i].description}</span>
    <b>{best?'Best · '+display(i,best):'Play'}</b></section>
   </button>
@@ -136,6 +136,7 @@ export function Game({config,exit,records,all,attempts}){
   return ()=>clearTimeout(t)
  },[s.feedback,s.end])
  function retry(p,i2=i){
+  if(i2!==i)add('start',{game:games[i2]})
   ended.current=false;L(false)
   baseline(new Set(awards({attempts,records})))
   const byId=new Map(all.map(w=>[w.id,w]))

@@ -37,13 +37,13 @@ function Cup({number}){
   <text x="80" y="130" textAnchor="middle" fontWeight="900" fontSize="14" letterSpacing="2" fill="#ffe5a0">{number?String(number).padStart(3,'0'):'IT'}</text>
  </svg>
 }
-export function TrialCards({all,open,home=false}){
+export function TrialCards({all,open,home=false,played}){
  const cards=[PROVA,DEFENSE].map(i=>({i,...queues(all,i)})).filter(c=>!home||c.ready.length)
  if(!cards.length)return null
  return <div className={'trial-cards'+(home?' home-trials':'')}>{cards.map(({i,ready,waiting})=>{
   const defense=i===DEFENSE,Icon=defense?Shield:Crown
   const finals=ready.filter(w=>w.passedAt!=null).length
-  return <button key={i} className={defense?'silver-door':'gold-door'} onClick={()=>open({game:i})}>
+  return <button key={i} className={defense?'silver-door':'gold-door'} data-unplayed={(!home&&!played(i))||undefined} onClick={()=>open({game:i})}>
    <Icon/><span><b>{games[i]}</b><small>{ready.length?plural(ready.length)+' ready':waiting.length?'Next · '+when(waiting[0].at):defense?'Defend 100% after 30 days':'Unlock at 90% mastery'}</small>
     {!!ready.length&&<small>{defense?'Win a place in the Trophy Room':(ready.length-finals)+' first tests · '+finals+' retests'}</small>}</span><ChevronRight/>
   </button>
