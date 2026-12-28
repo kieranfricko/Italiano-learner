@@ -71,7 +71,10 @@ export function badgeSeries({attempts,records}){
  const peak=k=>list.reduce((n,row)=>Math.max(n,row[k]||0),0)
  const cups=records.filter(r=>r.game===games[20])
  const count=i=>records.filter(r=>r.game===games[i]&&r.win).length
+ const defenses=records.filter(r=>r.game===games[21])
  const data=[
+  ['Guardiano','Clear waves in one defense',defenses.reduce((n,r)=>Math.max(n,r.score),0),[5,10,20,30,50],21],
+  ['Difensore','Defeat folklore enemies',defenses.reduce((n,r)=>n+r.kills,0),[50,200,500,1000,2500],21],
   ['On fire','Reach a combo of',peak('combo'),[5,10,20,30,50],'flame'],
   ['Fast reflexes','Judge translations correctly',wins(19),[10,50,150,500,1000],19],
   ['Lightning hands','Correct responses under one second',attempts.filter(a=>a.ok&&a.reaction<1000).length,[1,10,50,100,300],19],

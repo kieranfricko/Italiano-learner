@@ -2,6 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 21:{description:'La difesa del borgo',xp:4,board:'Most waves cleared'},
  18:{description:'Find four Italian word groups'},
  19:{description:'Swipe to judge 30 translations',minimum:2,xp:2,board:'Most correct · fastest tie',help:'Swipe right for a match or left for a mismatch. You can also use the buttons or arrow keys.'},
  20:{description:'Five events against 14 bots',board:'Most championship points'},
@@ -94,7 +95,7 @@ export function timer(ms){
 }
 export const lowerWins=i=>i===1||i===17||i===10
 export const metric=(i,r)=>i===1||i===17?duration(r):i===10?r.count:r.score
-export const display=(i,r)=>i===20?r.score+' pts':i===19?r.score+'/30 · '+timer(r.ms):i===18?r.score+'/4':i===16?(r.win?r.moves.length+' / 6':'Unsolved'):i===1||i===17?timer(duration(r)):i===10?r.count+' moves':i===11?r.score+' km':
+export const display=(i,r)=>i===21?r.score+(r.score===1?' wave':' waves'):i===20?r.score+' pts':i===19?r.score+'/30 · '+timer(r.ms):i===18?r.score+'/4':i===16?(r.win?r.moves.length+' / 6':'Unsolved'):i===1||i===17?timer(duration(r)):i===10?r.count+' moves':i===11?r.score+' km':
  (i===8||i===12)?r.score+(r.score===1?' word':' words'):String(r.score)
 export function topFive(records,i){
  const value=r=>metric(i,r)*(lowerWins(i)?1:-1)

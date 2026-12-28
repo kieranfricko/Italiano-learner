@@ -598,3 +598,73 @@ body:has(.mode-15) header{display:none}
  .stand-row .race-time{white-space:nowrap}
  .site:has(.prix){padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
 }
+
+/* La difesa del borgo */
+.site .td-link{background:linear-gradient(112deg,#105244,#233925 60%,#745124);border-color:#70ad61}
+.td{position:fixed;inset:0;z-index:200;background:radial-gradient(ellipse at center,#305354,#0c1825);display:grid;grid-template-columns:minmax(0,1fr) clamp(155px,23vw,310px);grid-template-rows:clamp(38px,8dvh,58px) minmax(0,1fr) clamp(40px,9dvh,65px);padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:5px;user-select:none;-webkit-user-select:none;isolation:isolate;font-variant-numeric:tabular-nums}
+.td button{margin:0;padding:5px 9px;border-radius:10px;border:1px solid #ffffff1c;background:linear-gradient(#344d61,#233446);box-shadow:inset 0 -3px #09132544;min-height:0;gap:5px;touch-action:manipulation}
+.td button svg{width:1.25em;height:1.25em}
+.td button:disabled{opacity:.53}
+.td-top,.td-tools{display:flex;gap:5px;justify-content:space-between;align-items:stretch}
+.td-top{grid-column:1/3;font-size:clamp(14px,2.2vw,22px);background:#081622a6;border-radius:12px}
+.td-top b{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.td-top b svg{width:1.15em;height:1.15em}
+.td-top b:nth-child(3) svg{fill:#ff5a63;stroke:#ff9294}
+.td-top b:nth-child(4){color:#ffdb6f}
+.td-top b:nth-child(5) svg{fill:#ff793d;stroke:#ffd764}
+.td-top button{min-width:43px}
+.td-field{position:relative;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+.td-field canvas{display:block;width:min(100cqw,180cqh);height:auto;max-width:100%;max-height:100%;border-radius:14px;touch-action:none;box-shadow:0 0 0 2px #afc785,0 4px 12px #0005}
+.td-hint{position:absolute;pointer-events:none;top:4px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:100%;background:#0a263de8;padding:3px 10px;border-radius:14px;color:#fff4cb;font-size:clamp(11px,1.5vw,16px);font-weight:750}
+.td-hint button{pointer-events:auto;padding:1px;background:none;box-shadow:none;border:0;white-space:normal}
+.td-tools{grid-row:3;grid-column:1}
+.td-tools button{flex:1;font-size:clamp(12px,1.7vw,18px);padding:3px}
+.td-tools button:first-child{background:linear-gradient(#2a7191,#1d4e72)}
+.td-tools button:nth-child(2){color:#86eaff}.td-tools button:nth-child(3){color:#ffe582}.td-tools button:last-child{color:#ff9672}
+.td-shop{grid-area:2/2/4/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr)) clamp(40px,10dvh,65px);gap:5px}
+.td-shop button{flex-direction:column;padding:3px;gap:1px;font-size:clamp(11px,1.55vw,17px);line-height:1.15;background:linear-gradient(#314e56,#19313e);border-color:#7a928c66}
+.td-shop img{height:58%;min-height:0;object-fit:contain;pointer-events:none}
+.td-shop strong{display:block;color:#ffda6a}
+.td-shop .td-lit{background:#226859;box-shadow:inset 0 0 0 2px #b8ff80}
+.td .td-go,.td button.td-good{background:linear-gradient(#c6f65e,#90d432);color:#122c26;font-weight:850}
+.td-shop .td-go{flex-direction:row;grid-column:1/3;font-size:clamp(16px,2vw,24px)}
+.td-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0513249c;backdrop-filter:blur(4px);padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));grid-template-rows:minmax(0,1fr)}
+.td-panel{position:relative;border:1px solid #526583;border-radius:20px;padding:clamp(12px,3dvh,25px);background:linear-gradient(145deg,#1a3248,#0b182c);max-height:100%;width:min(590px,100%);text-align:center;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.td-panel h2{margin:8px 30px 12px;font-size:clamp(20px,5dvh,32px)}
+.td-panel p{margin:9px 0;color:#c0d6df}
+.td-panel button{padding:9px;min-height:41px;margin:3px}
+.td-panel>small{display:block;font-size:clamp(11px,2.6dvh,15px);letter-spacing:.06em;color:#ffda6a;font-weight:bold;padding:0 37px}
+.td-panel .td-close{position:absolute;top:4px;right:4px}
+.td-options{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.td-options button{min-height:clamp(42px,9dvh,69px);flex-direction:column;font-size:clamp(15px,3.7dvh,19px)}
+.td-options .td-bad{background:#ad3343}
+.td-options .td-bad:disabled,.td-options .td-good:disabled{opacity:1}
+.td-panel .td-go{padding-inline:24px}
+.td-panel .td-sell{color:#ffb8ae}
+@media(orientation:landscape) and (max-height:450px){
+ .td{gap:4px;grid-template-columns:1fr clamp(164px,26vw,244px)}
+ .td-shop{gap:3px}
+ .td-shop button{flex-direction:row;padding:1px;gap:2px}
+ .td-shop img{width:33%;height:auto;max-height:92%}
+ .td-panel p{margin:5px 0;font-size:14px}.td-panel h2{margin:4px 30px}
+ .td-tools button{white-space:nowrap}
+}
+@media(orientation:portrait){
+ .td{grid-template-columns:1fr;grid-template-rows:44px minmax(0,1.25fr) 45px minmax(0,1fr);padding-inline:6px}
+ .td-top{grid-column:1;font-size:13px;gap:2px}.td-top b{gap:2px}
+ .td-top button{padding:3px;min-width:32px}
+ .td-shop{grid-area:4/1/5/2;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr)) 44px}
+ .td-shop .td-go{grid-column:1/-1}
+ .td-tools button{gap:2px;padding:0;font-size:11px}
+}
+.td-best{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.td-best div{display:grid;justify-items:center;padding:4px;background:#234055;border-radius:12px;font-size:.88rem}
+.td-best small{font-size:.72rem}
+.td-best img{width:42px}
+@media(max-height:360px){.td-top{font-size:13px}.td-shop button{font-size:11px}.td-shop img{width:28%}.td-hint{top:0;font-size:10px;padding:2px 6px}}
+.td-chain{display:flex;align-items:center;gap:6px;justify-content:center;color:#ffbd85;font-weight:700;font-size:clamp(11px,2.7dvh,15px);margin:6px 0}
+.td-chain svg{width:16px;height:16px;fill:currentColor}
+.td-chain progress{width:18%;height:6px;accent-color:#ffb145;margin:0}
+.td-burst{color:#cefc6b;text-shadow:0 0 12px #dbff5c66}
+@media(prefers-reduced-motion:no-preference){.td-burst{animation:td-bonus .44s ease-out}}
+@keyframes td-bonus{0%{opacity:.45;transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}

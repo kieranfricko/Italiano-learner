@@ -1,7 +1,7 @@
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {Serpente} from './snake'
 import {DailyCards} from './daily'
-import {Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
 import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
 import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
 import {Combo,Reaction} from './extras'
@@ -10,7 +10,7 @@ import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Traffic,Peek,Fuse} from './modes'
-export const icons={0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,11:CarFront,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
+export const icons={21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,11:CarFront,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">
@@ -23,8 +23,8 @@ export function Board({i,records,current}){
   })}
  </section>
 }
-export function Library({open,records,daily,today,played,cup}){
- return <><h1>Games</h1><DailyCards {...{open,daily,today}}/><button className="cup-link" data-unplayed={!played(20)||undefined} onClick={()=>open({game:20})}><Flag/><span><b>Arcade Grand Prix</b><small>{cup?'Resume · Round '+(cup.rounds.length+1):'5 events · 14 bots · 1 champion'}</small></span><Play/></button><div className="arcade">{arcade.map(i=>{
+export function Library({open,records,daily,today,played,cup,defense}){
+ return <><h1>Games</h1><DailyCards {...{open,daily,today}}/><button className="cup-link" data-unplayed={!played(20)||undefined} onClick={()=>open({game:20})}><Flag/><span><b>Arcade Grand Prix</b><small>{cup?'Resume · Round '+(cup.rounds.length+1):'5 events · 14 bots · 1 champion'}</small></span><Play/></button><button className="cup-link td-link" data-unplayed={!played(21)||undefined} onClick={()=>open({game:21})}><Castle/><span><b>La difesa del borgo</b><small>{defense?'Riprendi · Ondata '+defense.wave:'Toscana · Endless tower defense'}</small></span><Play/></button><div className="arcade">{arcade.map(i=>{
   const Icon=icons[i],best=topFive(records,i)[0]
   return <button key={i} className={'tile t'+i} data-unplayed={!played(i)||undefined} onClick={()=>open({game:i})}><Icon className="art"/>
    <section><h2>{games[i]}</h2><span>{rules[i].description}</span>
