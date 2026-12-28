@@ -1,5 +1,6 @@
 import {useState,useMemo} from 'react'
 import {BookOpen,Target,Flame,Gamepad2,ChartNoAxesColumn,ArrowUpRight,ChevronDown,Brain,Check,LockKeyhole,Trophy,Medal,Languages,Tags} from 'lucide-react'
+import {Records} from './extras'
 import {TrophyRoom} from './trials'
 import {games,levels,colors,acc,signed,day} from './model'
 import {rules,topFive,display} from './arcade'
@@ -19,7 +20,7 @@ function Meter({label,n,total}){
   <progress max="100" value={value}/><small>{fmt(n)} of {fmt(total)} correct</small>
  </div>
 }
-function Overview({all,attempts,m,range}){
+function Overview({all,attempts,records,m,range}){
  const {a,r,checks}=m
  const mastery=all.length?Math.round(10*all.reduce((n,w)=>n+w.pct,0)/all.length)/10:0
  const streak=streaks(attempts)
@@ -34,6 +35,7 @@ function Overview({all,attempts,m,range}){
    </div>
   </section>
   <div className="kpis">{[['Accuracy',acc(a)],['Net XP',signed(net(a))],['Rounds',fmt(r.length)],['Answers',fmt(a.length)],['Round time',time],['Words used',fmt(m.rows.length)]].map(([k,v])=><div key={k}><strong>{v}</strong><small>{k}</small></div>)}</div>
+  <Records {...{attempts,records}}/>
   <div className="stats-grid">
    <section className="card"><h2><Languages/>Translation accuracy</h2>
    {['it-en','en-it'].map((key,j)=>{

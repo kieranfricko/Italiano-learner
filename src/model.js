@@ -2,7 +2,7 @@ export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Campione','Leggenda']
 export const masteryStarts=[0,20,40,60,80,90,100]
 export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff','#ffda78']
-export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek','La Prova','La Difesa','Serpente','Parola del Giorno','Cerca']
+export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek','La Prova','La Difesa','Serpente','Parola del Giorno','Cerca','Connections','Reaction Time','Grand Prix']
 export const norm=s=>s.normalize('NFC').trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ')
 export const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 export const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE')
@@ -67,11 +67,13 @@ export function measure(attempts){
   if(pct===100&&prev<100)legendAt=a.at
   if(pct<100)legendAt=null
   if(pct<90||a.trial===DEFENSE&&a.misses)passedAt=null
+  if(masteryStarts.some(t=>t>prev&&pct>=t))a.promoted=true
   peak=Math.max(peak,pct)
  }
  return {pct,peak,legendAt,passedAt,trophyAt,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
 }
 export function derive(events){
+ let cup=null
  const words={},tags={},daily={},lastPlay=new Map(),records=[],opts={goal:20,motion:true}
  defaultTags.forEach((name,j)=>{tags[name]={name,color:palette[j]}})
  // Recover saved edits to former built-ins, including attempts before their first edit.
@@ -83,6 +85,9 @@ export function derive(events){
  if(type==='words')for(const w of d)if(words[w.id])Object.assign(words[w.id],w)
  if((type==='start'||type==='attempt'||type==='record')&&d?.game)
   lastPlay.set(d.game,Math.max(at,lastPlay.get(d.game)||0))
+ if(type==='start'&&d?.gp)cup=d.gp
+ if(d?.retire===cup?.id&&cup)cup=null
+ if(type==='record'&&d.gp&&d.gp.id===cup?.id)cup=null
  if(type==='tag')tags[d.id]=d
  if(type==='settings')Object.assign(opts,d)
  if(type==='attempt'&&words[d.word]){
@@ -97,6 +102,12 @@ export function derive(events){
   const prev=daily[d.dailyKey]
   if(prev?.done)continue
   if(type==='start'&&prev&&(prev.roundId!==d.roundId||prev.moves.length>=d.moves.length))continue
+  if(d.i===18){
+   if(prev&&(prev.roundId!==d.roundId||prev.moves.some((a,k)=>a.ids.join()!==d.moves[k]?.ids.join())))continue
+   for(const move of d.moves.slice(prev?.moves.length||0))for(const {id,xp} of move.reward){
+    if(words[id])words[id].attempts.push({game:d.game,word:id,roundId:d.roundId,ok:true,direction:'puzzle',delta:xp,regular:true,at})
+   }
+  }
   daily[d.dailyKey]={...d,at}
   if(type==='record'&&d.game===games[16]&&d.win&&words[d.word]){
    words[d.word].attempts.push({game:d.game,word:d.word,roundId:d.roundId,ok:true,direction:'puzzle',delta:d.xp,regular:true,at})
@@ -116,7 +127,7 @@ export function derive(events){
  w.tags=[...new Set(w.tags.map(k=>tags[k]?.merge||k))].filter(k=>tags[k]&&!tags[k].hidden)
  w.attempts.sort((a,b)=>b.at-a.at);Object.assign(w,measure(w.attempts))
  }
- return {list,tags,opts,daily,lastPlay,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
+ return {cup,list,tags,opts,daily,lastPlay,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
 }
 export function pick(pool,n){
  const a=pool.map(w=>({w,k:-Math.log(Math.random())/([25,25,20,15,10,5,2,1][w.level])}))

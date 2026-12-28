@@ -530,3 +530,60 @@ body:has(.mode-15) header{display:none}
 /* Keep untouched games fully readable and playable. */
 .site button[data-unplayed]{filter:grayscale(1)}
 @media(hover:hover){.site button[data-unplayed]:hover{filter:grayscale(1) brightness(1.15)}}
+
+/* Competition */
+.quest,.cup-link,.race-header,.snap{padding:20px;border:1px solid #34576d;border-radius:22px;background:radial-gradient(ellipse at 95% 0,#17646377,transparent 75%),#101f34}
+.quest{margin:14px 0}.quest h3{margin:8px 0 12px}.quest small,.race-header small,.snap small{font-weight:800;text-transform:uppercase;letter-spacing:.13em;color:#92eedc}.quest b{color:var(--lime)}
+.quest button{margin:11px 0 0;background:#1a394d}
+.dailies{grid-template-columns:repeat(3,minmax(0,1fr))}
+.daily18{background:linear-gradient(120deg,#783567,#321d43);border-color:#914f75}
+.daily18 svg,.daily18 b{color:#ffc3e1}
+.cup-link,.race-header{background:repeating-linear-gradient(125deg,transparent 0 24px,#ffffff05 24px 48px),radial-gradient(ellipse at 95% 0,#e3354177,transparent 68%),#381b37;border-color:#a84461}
+.cup-link{width:100%;gap:16px;text-align:left;margin-bottom:15px;padding:18px 22px}.cup-link span{flex:1}.cup-link b{font-size:1.32rem}.cup-link small{display:block;color:#ffe0d9}
+.cup-link svg:first-child{width:34px;height:34px;color:#ffdb61;fill:currentColor}
+.arcade .t19{background:radial-gradient(ellipse at top right,#ff7258,transparent 70%),#7b2348}
+.prix,.links{max-width:660px;margin:auto}
+.prix .game-top,.links .game-top{font-size:1rem}
+.race-header{text-align:center;padding:19px 12px;margin:6px 0}
+.race-header h1{margin:10px 0}.race-header small{color:#ffdf91}
+.circuit{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:.79rem}
+.stand-row{display:grid;grid-template-columns:7% 42% 15% 15% 21%;align-items:center;padding:5px 9px;border-radius:9px;margin:3px 0;background:linear-gradient(110deg,#263856,#122139);font-weight:650}
+.stand-row.labels{font-size:.78rem;background:transparent;color:#b6c5dc}
+.stand-row span:nth-child(2){display:flex;align-items:center;gap:8px}.driver{width:32px;height:32px;border-radius:50%}
+.stand-row>*:nth-child(n+3){text-align:right}.stand-row small{font-size:.7rem;margin-left:5px;color:#84edbe}
+.stand-row.human{background:linear-gradient(105deg,#ffdf55,#ffbf36);color:#231503}.human small{color:#5a3501}
+.podium,.career{display:flex;justify-content:center;align-items:end;gap:7px}
+.podium>div,.career>div{flex:1;display:grid;place-items:center;gap:5px;font-weight:700}
+.podium b{width:100%;background:#c8d3e5;color:#16223a;padding:9px 0 18px;font-size:1.35rem;border-radius:9px}
+.podium>div:nth-child(2) b{padding-bottom:46px;background:#ffd452}
+.podium>div:last-child b{padding-bottom:7px;background:#f7a174}
+.podium .driver{width:46px;height:46px;animation:prizelift .6s ease-out}
+@keyframes prizelift{from{opacity:0;transform:translateY(18px)}}
+.best-days{margin:14px 0}.best-row{display:grid;grid-template-columns:48% 26% 26%;align-items:center;border-bottom:1px solid var(--border);padding:10px 0}.best-row>*:nth-child(n+2){text-align:right}.best-row small{display:block;font-size:.75rem}
+.career>div{background:#1a2e49;padding:12px 0;border-radius:12px;font-size:1.35rem}.career small{font-size:.71rem}
+.rail,.train{border-radius:14px;padding:10px 12px;margin:6px 0}.rail{display:flex;align-items:center;justify-content:space-between;background:#331f43;color:#ffc6e5;font-size:.9rem}
+.train{background:#172940;border-left:5px solid var(--route);text-align:left}.train b{color:var(--route)}.train div{font-size:.91rem}
+.line0{--route:#ffc459}.line1{--route:#66edcc}.line2{--route:#caa3ff}.line3{--route:#ff8593}
+.routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.routes button{min-width:0;overflow-wrap:anywhere;padding:9px 3px;min-height:53px;border:1px solid #304966;background:#172942;border-radius:18px;font-size:1rem}
+.routes button[aria-pressed=true]{background:#fdb4df;color:#220d29;border-color:#fff}
+.snap{display:grid;justify-items:center;align-content:center;min-height:clamp(210px,40svh,420px);margin:10px 0 14px;background:radial-gradient(ellipse at top,#602744,transparent 76%),#171e38;border-color:#733559;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.snap small{color:#ffb6cc}.snap h1{margin:25px 0 15px}.snap svg{color:#fd89ac}.snap h2{letter-spacing:0}
+.reaction button{flex:1;font-size:1.18rem;min-height:64px;color:#ff91a7;background:#481d35}.reaction button+button{background:#103c35;color:#7affc2}
+.combo{display:flex;align-items:center;justify-content:center;gap:7px;color:#ff535e;font-size:1.2rem;font-weight:900;line-height:1;position:relative;margin-bottom:4px}
+.combo svg{filter:drop-shadow(0 0 8px currentColor);animation:flick .46s ease-in-out alternate infinite}
+.combo.blue{color:#62bcff}.combo.blaze{color:#ff9e23}.combo.solar{color:#ffeb72;text-shadow:0 0 13px #ff9c00}
+.combo.solar svg{fill:#ffbf22;animation:spinSun 4s linear infinite;filter:drop-shadow(0 0 9px #ff9917)}
+.combo.blaze:before,.combo.solar:before,.combo.solar:after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;box-shadow:-42px 5px,-53px -4px,45px -7px,59px 7px,70px -2px,-71px 4px;animation:flick .5s alternate infinite}
+.combo.solar:after{width:6px;height:6px;animation-delay:-.28s;filter:drop-shadow(0 0 4px orange)}
+@keyframes flick{from{transform:scale(.88) translateY(2px);opacity:.72}to{transform:scale(1.15) translateY(-2px)}}
+@keyframes spinSun{to{transform:rotate(360deg)}}
+@media(max-width:920px){.dailies .day-card{padding:13px;gap:10px}.day-card>svg{width:32px;height:32px}}
+@media(max-width:680px){
+ .dailies{grid-template-columns:1fr}.dailies .day-card{gap:15px;padding:10px 16px}.cup-link{padding:13px 15px}.cup-link b{font-size:1.12rem}
+ .stand-row{font-size:.84rem;padding:4px 6px}.driver{width:27px;height:27px}.stand-row span:nth-child(2){gap:5px}
+ .best-row,.routes button{font-size:.88rem}.links .game-top{font-size:.9rem}.links .game-top button{padding-inline:7px}
+ .best-row{grid-template-columns:46% 27% 27%}.best-row>*:nth-child(n+2){font-size:.8rem}
+}
+@media(prefers-reduced-motion:reduce){.combo *,.combo:before,.combo:after,.podium *{animation:none!important}}
+.still .combo:before,.still .combo:after{animation:none}

@@ -1,16 +1,17 @@
 import {useEffect,useState,useRef} from 'react'
-import {CircleHelp,ArrowLeft,Delete,Search,LetterText,Play,CheckCircle2} from 'lucide-react'
+import {Waypoints,CircleHelp,ArrowLeft,Delete,Search,LetterText,Play,CheckCircle2} from 'lucide-react'
 import {games,uid,regularDelta,day,date} from './model'
 import {timer,topFive} from './arcade'
 import {add} from './store'
+import {Links} from './links'
 import {fold,poolFor,deckFor,line,gradeLetters,keyFor} from './puzzles'
 
 export function DailyCards({open,daily,today}){
- return <div className="dailies">{[16,17].map(i=>{
- const r=daily[keyFor(i,today)],Icon=i===16?LetterText:Search
+ return <div className="dailies">{[16,17,18].map(i=>{
+ const r=daily[keyFor(i,today)],Icon=i===16?LetterText:i===18?Waypoints:Search
  return <button className={'day-card daily'+i} data-unplayed={!r||undefined} key={i} onClick={()=>open({game:i})}>
-  <Icon/><span><small>DAILY · {i===16?'6 GUESSES':'12 WORDS'}</small><strong>{games[i]}</strong>
-  <b>{r?.done?<><CheckCircle2 size={15}/> Played today · {i===17?timer(r.ms):r.win?r.moves.length+'/6':'Unsolved'}</>:r?'Resume · '+r.moves.length+(i===16?' guesses':' found'):'Not played today →'}</b></span>
+  <Icon/><span><small>DAILY · {i===16?'6 GUESSES':i===18?'4 GROUPS':'12 WORDS'}</small><strong>{games[i]}</strong>
+  <b>{r?.done?<><CheckCircle2 size={15}/> Played today · {i===18?r.score+'/4':i===17?timer(r.ms):r.win?r.moves.length+'/6':'Unsolved'}</>:r?'Resume · '+r.moves.length+(i===16?' guesses':i===18?' tries':' found'):'Not played today →'}</b></span>
  </button>})}</div>
 }
 function Summary({i,records}){
@@ -59,6 +60,7 @@ export function DailyGame({daily,today,config,all,exit,records}){
   add('record',{...r,moves,ms,seconds:Math.round(ms/1000),done:true,win,xp,count:moves.length,score:guess?win?7-moves.length:0:12})
   window.scrollTo(0,0)
  }
+ if(i===18)return <Links {...{r,exit,all,today}}/>
  if(guess&&r.dailyKey===keyFor(i,today))return <Parola {...{r,move,exit,records}}/>
  return <div className="game daily-play">
  <div className="row spread game-top"><button onClick={exit}><ArrowLeft/>Games</button><b>{games[i]}</b></div>

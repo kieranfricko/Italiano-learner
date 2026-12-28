@@ -1,3 +1,4 @@
+import {totals} from './competition.js'
 import {day,earned,games} from './model.js'
 import {rules,topFive,duration} from './arcade.js'
 
@@ -66,17 +67,33 @@ export function badgeSeries({attempts,records}){
  const score=i=>best(i)?.score??0
  const wins=i=>right(attempts.filter(a=>a.game===games[i]))
  const victories=i=>new Set(attempts.filter(a=>a.trial===i&&!a.misses).map(a=>a.word)).size
+ const {list,missions}=totals(attempts,records)
+ const peak=k=>list.reduce((n,row)=>Math.max(n,row[k]||0),0)
+ const cups=records.filter(r=>r.game===games[20])
+ const count=i=>records.filter(r=>r.game===games[i]&&r.win).length
  const data=[
+  ['On fire','Reach a combo of',peak('combo'),[5,10,20,30,50],'flame'],
+  ['Fast reflexes','Judge translations correctly',wins(19),[10,50,150,500,1000],19],
+  ['Lightning hands','Correct responses under one second',attempts.filter(a=>a.ok&&a.reaction<1000).length,[1,10,50,100,300],19],
+  ['Four lines','Solve daily Connections puzzles',count(18),[1,5,15,30,60],18],
+  ['Perfect links','Solve Connections without mistakes',records.filter(r=>r.game===games[18]&&r.win&&r.count===4).length,[1,3,7,14,30],18],
+  ['Starting grid','Complete Grand Prix cups',cups.length,[1,3,10,25,50],20],
+  ['Podium','Finish a cup in the top three',cups.filter(r=>r.place<=3).length,[1,3,5,10,20],20],
+  ['Campionato','Win Grand Prix titles',cups.filter(r=>r.place===1).length,[1,2,5,10,20],20],
+  ['Mission accomplished','Complete weekday missions',missions,[1,7,14,30,100],'target'],
+  ['Deep bench','Practice different words in a day',peak('unique'),[10,25,50,100,200],'book'],
+  ['Sharp eye','Correct answers in a day',peak('correct'),[20,50,100,250,500],'target'],
+  ['All rounder','Finish different games in a day',peak('variety'),[2,4,6,8,10],'play'],
   ['Explorer','Practice different words',new Set(attempts.map(a=>a.word)).size,[10,50,100,250,500],'book'],
   ['On target','Get correct answers',right(attempts),[10,100,500,2000,5000],'target'],
   ['Regular','Finish rounds',records.length,[1,10,50,150,500],'play'],
   ['In rhythm','Study on consecutive days',streaks(attempts).longest,[2,5,10,20,30],'flame'],
   ['Lightning','Score in one Blitz',score(0),[5,10,18,26,35],0],
   ['Fast hands','Finish Match within',best(1)?Math.ceil(duration(best(1))/1000):null,[180,120,75,45,25],1,'s',true],
-  ['Last standing','Score in one Survival',score(3),[3,10,20,35,60],3],
+
   ['Endurance','Clear words in one Gauntlet',score(4),[5,15,35,70,100],4],
   ['Scribe','Spell words correctly',wins(5),[1,10,30,100,250],5],
-  ['Wordsmith','Solve Scrambles',wins(6),[1,10,30,100,250],6],
+
   ['Rainmaker','Clear words in one Falling run',score(8),[3,8,15,30,50],8],
   ['Defuser','Score in one Bomb Squad',score(9),[3,10,20,40,65],9],
   ['Perfect recall','Finish Memory in at most',best(10)?.count??null,[40,28,20,16,12],10,' moves',true],

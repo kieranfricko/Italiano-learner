@@ -1,15 +1,16 @@
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {Serpente} from './snake'
 import {DailyCards} from './daily'
-import {Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
 import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
 import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
-import {Scramble} from './scramble'
+import {Combo,Reaction} from './extras'
+import {arcade} from './competition'
 import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Traffic,Peek,Fuse} from './modes'
-export const icons={0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,11:CarFront,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search}
+export const icons={0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,11:CarFront,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">
@@ -22,8 +23,8 @@ export function Board({i,records,current}){
   })}
  </section>
 }
-export function Library({open,records,daily,today,played}){
- return <><h1>Games</h1><DailyCards {...{open,daily,today}}/><div className="arcade">{[15,0,1,9,10,11,12,3,4,5,6,8].map(i=>{
+export function Library({open,records,daily,today,played,cup}){
+ return <><h1>Games</h1><DailyCards {...{open,daily,today}}/><button className="cup-link" data-unplayed={!played(20)||undefined} onClick={()=>open({game:20})}><Flag/><span><b>Arcade Grand Prix</b><small>{cup?'Resume · Round '+(cup.rounds.length+1):'5 events · 14 bots · 1 champion'}</small></span><Play/></button><div className="arcade">{arcade.map(i=>{
   const Icon=icons[i],best=topFive(records,i)[0]
   return <button key={i} className={'tile t'+i} data-unplayed={!played(i)||undefined} onClick={()=>open({game:i})}><Icon className="art"/>
    <section><h2>{games[i]}</h2><span>{rules[i].description}</span>
@@ -37,7 +38,7 @@ export function Setup({m,all,tags,start,records}){
  let pool=all.filter(w=>(!fav||w.fav)&&(!weak||w.attempts.length&&w.pct<60)&&(!selected.length||w.tags.some(t=>selected.includes(t))))
  if(i===15)pool=pool.filter(w=>/^[a-zàèéìòù]{1,12}$/i.test(w.it))
  if(n>1)pool=distinctWords(pool)
- if([5,6].includes(i))pool=pool.filter(w=>[...w.it].some(isLetter))
+ if((i===5))pool=pool.filter(w=>[...w.it].some(isLetter))
  const valid=eligible(pool,n,legend)
  return <><h2>{games[i]}</h2>
  <button disabled={valid.length<n} className="primary wide" onClick={()=>start({i,pool:valid,rev})}><Play/>Play game</button>
@@ -55,7 +56,7 @@ export function Setup({m,all,tags,start,records}){
 }
 
 function round(i,pool,rev){
- const deck=pick(pool,i===4?100:i===1?10:i===10?8:[5,6].includes(i)?20:pool.length)
+ const deck=pick(pool,i===4?100:i===1?10:i===10?8:(i===5)?20:pool.length)
  const begin=Date.now()
  return {i,pool,rev,deck,answer:[],score:0,xp:0,lives:3,lane:1,deadline:begin+(i===9?20000:blitzMs),begin,asked:begin,roundId:uid(),
   tiles:i===10?[...shuffle(deck),...shuffle(deck)]:i===1?shuffle(deck.flatMap(w=>[0,1].map(side=>({w,side})))):[]}
@@ -69,7 +70,7 @@ function GameClock({i,begin}){
  const left=Math.max(0,Math.ceil((begin+blitzMs-now)/1000))
  return <b className={'game-clock '+(i===0&&left<=10?'bad':'lime')}><Timer size={18}/>{i===1?timer(now-begin):left+'s'}</b>
 }
-export function Game({config,exit,records,all,attempts}){
+export function Game({config,exit,records,all,attempts,onRace}){
  const [initialAwards,baseline]=useState(()=>new Set(awards({attempts,records})))
  const [s,S]=useState(()=>round(config.i,config.pool,config.rev)),[leave,L]=useState(false)
  const {i,pool,rev,deck,answer,begin,score,lives,roundId}=s,game=games[i],w=deck[0]
@@ -81,26 +82,34 @@ export function Game({config,exit,records,all,attempts}){
  function finish(next,end=Date.now()){
   if(ended.current)return
   ended.current=true
-  const ms=i===0?blitzMs:end-begin
+  const ms=i===0&&!config.gp?blitzMs:end-begin
   const best=topFive(records,i)[0]
   const result={scoring:2,game,score:next.score,seconds:Math.round(ms/1000),ms,count:next.answer.length,roundId,xp:next.xp}
+  result.combo=next.peak||0
+  if(config.gp){
+   result.exhibition=true
+   add('record',result)
+   onRace(result)
+   return
+  }
   add('record',result)
   S({...next,end,best,result})
  }
  function grade(word,ok,given='',extra={}){
   if(ended.current||s.feedback||latest.current!==s)return
   const at=Date.now()
-  if((i===0||i===9)&&at>=s.deadline)return finish(s,s.deadline)
+  if(!config.gp&&(i===0||i===9)&&at>=s.deadline)return finish(s,s.deadline)
   if(i===8&&at>=s.asked+dropMs){ok=false;given='Time ran out'}
   const skipped=extra.skipping===true,ignored=skipped||i===5&&!ok
-  const direction=[1,10].includes(i)?'pair':i===5?'written':rev||i===6||i===15?'en-it':'it-en'
+  const direction=[1,10].includes(i)?'pair':i===5?'written':rev||i===15?'en-it':'it-en'
   const delta=skipped?0:regularDelta(all.find(v=>v.id===word.id)??word,xpChange(i,ok))
-  const a={word:word.id,game,ok,regular:true,delta,direction,roundId,weightXP:rules[i].xp}
+  const combo=ok?(s.combo||0)+1:0
+  const a={combo,...(i===19?{reaction:extra.reaction}:{}),word:word.id,game,ok,regular:true,delta,direction,roundId,weightXP:rules[i].xp}
   const history=all.find(x=>x.id===word.id)?.attempts??word.attempts
   const before=measure(history).level,after=ignored?before:measure([...history,{...a,at}]).level
   if(!ignored)add('attempt',a)
   const entry={...a,before,after,w:word,ignored,skipped,given,typo:ok&&i===5&&clean(given)!==clean(word.it)}
-  const next={...s,xp:s.xp+delta,score:score+Number(ok),answer:[...answer,entry],lives:lives-Number(!ok&&[3,8,11,15].includes(i)),...extra}
+  const next={...s,combo,peak:Math.max(s.peak||0,combo),xp:s.xp+delta,score:score+Number(ok),answer:[...answer,entry],lives:lives-Number(!config.gp&&!ok&&[8,11,15].includes(i)),...extra}
   if(i===9){
    next.deadline+=ok?bonus(score)*1000:-5000
    if(next.deadline<=at)return finish(next,at)
@@ -119,20 +128,21 @@ export function Game({config,exit,records,all,attempts}){
  }
  function advance(){
   let rest=deck.slice(1)
-  if(!s.feedback.ok&&i===4)rest.push(w)
-  if([5,6].includes(i)&&score>=10)return finish(s)
-  if(!rest.length&&[0,3,5,6,8,9,11,12].includes(i))rest=pick(pool,pool.length)
+  if(config.gp&&answer.length>=10||i===19&&answer.length>=30)return finish(s)
+  if(!config.gp&&!s.feedback.ok&&i===4)rest.push(w)
+  if((i===5)&&score>=10)return finish(s)
+  if(!rest.length&&(config.gp||[0,5,8,9,11,12,19].includes(i)))rest=pick(pool,pool.length)
   if(!rest.length||!lives)return finish(s)
   S({...s,deck:rest,feedback:null,asked:Date.now()})
  }
  useEffect(()=>{
-  if(s.end||![0,9].includes(i))return
+  if(config.gp||s.end||![0,9].includes(i))return
   const t=setTimeout(()=>finish(latest.current,s.deadline),Math.max(0,s.deadline-Date.now()))
   return ()=>clearTimeout(t)
  },[roundId,s.end,s.deadline])
  useEffect(()=>{
   if(!s.feedback||s.end)return
-  const t=setTimeout(advance,i===0||i===9?480:s.feedback.skipped?480:s.feedback.typo?1400:s.feedback.ok?700:1600)
+  const t=setTimeout(advance,i===19?460:i===0||i===9?480:s.feedback.skipped?480:s.feedback.typo?1400:s.feedback.ok?700:1600)
   return ()=>clearTimeout(t)
  },[s.feedback,s.end])
  function retry(p,i2=i){
@@ -144,17 +154,17 @@ export function Game({config,exit,records,all,attempts}){
  }
  if(s.end)return <Result {...{s,retry,exit,records}} earned={awards({attempts,records}).filter(t=>!initialAwards.has(t))}/>
  return <div className={'game playing mode-'+i}>
-  <div className="game-top">
+  <div className="game-top"><Combo value={s.combo}/>
    <div className="row spread"><button aria-label="Leave game" onClick={()=>L(!leave)}><X/></button><h3>{game}</h3>
-   {i===0||i===1?<GameClock key={roundId} {...{i,begin}}/>:i===9?<Fuse deadline={s.deadline}/>:i===10?<b>{answer.length} moves</b>:i===15||i===11||i===3||i===8?
+   {config.gp||i===19?<b>{answer.length} / {config.gp?10:30}</b>:i===0||i===1?<GameClock key={roundId} {...{i,begin}}/>:i===9?<Fuse deadline={s.deadline}/>:i===10?<b>{answer.length} moves</b>:i===15||i===11||i===8?
     <span className="hearts" aria-label={lives+' lives'}>{[0,1,2].map(k=><Heart key={k} size={19} fill={k<lives?'currentColor':'none'} className={k<lives?'bad':''}/>)}</span>
-    :<b>{i===4?deck.length+' left':[5,6].includes(i)?score+' / 10 right':score+' right'}</b>}</div>
+    :<b>{i===4?deck.length+' left':(i===5)?score+' / 10 right':score+' right'}</b>}</div>
    {leave&&<div className="row leave"><button onClick={()=>L(false)}>Keep playing</button><button onClick={exit}>End game</button></div>}
   </div>
    {i===9&&<div className="bomb-strip"><Bomb size={19}/> Stage {1+Math.floor(score/10)}<span>+{bonus(score)}s / −5s</span></div>}
-  {i===15?<Serpente key={roundId} {...{s,w,grade,leave}} onCrash={()=>{if(lives<=1)finish(s);else S({...s,lives:lives-1})}}/>:i===10?<Memory s={s} grade={grade}/>:i===1?<Match {...{s,grade}}/>:<Question all={all} key={roundId+'-'+(answer.length-Number(!!s.feedback))} {...{w,i,s,grade}}/>}
+  {i===19?<Reaction key={roundId+"-"+(answer.length-Number(!!s.feedback))} {...{w,s,grade}}/>:i===15?<Serpente key={roundId} {...{s,w,grade,leave}} onCrash={()=>{if(lives<=1)finish(s);else S({...s,lives:lives-1})}}/>:i===10?<Memory s={s} grade={grade}/>:i===1?<Match {...{s,grade}}/>:<Question all={all} key={roundId+'-'+(answer.length-Number(!!s.feedback))} {...{w,i,s,grade}}/>}
   <p className="game-count">{i===1||i===10?score+' / '+rules[i].minimum+' pairs':i===11?score+' km':i===8?score+' cleared':score+' right'} · {acc(answer.filter(a=>!a.skipped))} accuracy · <b className={s.xp<0?'bad':'lime'}>{signed(s.xp)} XP</b></p>
-  {bestScore&&<small className="target-score"><Trophy size={15}/> Personal best · {display(i,bestScore)}</small>}
+  {!config.gp&&bestScore&&<small className="target-score"><Trophy size={15}/> Personal best · {display(i,bestScore)}</small>}
  </div>
 }
 function Result({s,retry,exit,records,earned}){
@@ -167,6 +177,7 @@ function Result({s,retry,exit,records,earned}){
   <Trophy size={44} color="var(--lime)"/><h1>{personalBest?'New personal best!':'Round complete'}</h1>
   <p>{games[i]} · {i===1?'10 pairs':result.seconds+' seconds'} · <b className={result.xp<0?'bad':'lime'}>{signed(result.xp)} XP</b></p>
   <div className="score-panel">{[[i===1?'Time':i===10?'Moves':i===11?'Distance':i===12?'Streak':i===8?'Cleared':'Score',display(i,result)],['Best',display(i,personalBest||!best?result:best)],['Accuracy',acc(answer.filter(a=>!a.skipped))]].map(([k,v])=><section key={k}><small>{k}</small><h2>{v}</h2></section>)}</div>
+  {i===19&&score>0&&<p>Average correct reaction · {Math.round(answer.filter(a=>a.ok).reduce((n,a)=>n+a.reaction,0)/score)} ms</p>}
   {earned.length>0&&<div className="new-medals" role="status"><strong><Trophy size={19}/> {earned.length===1?'Badge unlocked':'Badges unlocked'}</strong>{earned.map(name=><span key={name}>{name}</span>)}</div>}
   {rules[i].board&&<Board {...{i,records,current:roundId}}/>}
   {i!==5&&<><h3>Missed words</h3>{missed.map(x=><p key={x.id}>{x.it} · {x.en}</p>)}{!missed.length?<p>None</p>:<button className="wide" onClick={()=>retry(missed,4)}>Retry misses in Gauntlet</button>}</>}
@@ -214,11 +225,11 @@ function Question({w,i,s,grade,all}){
  return <>
   {i===8?<Falling prompt={prompt} asked={s.asked} done={done} expired={()=>grade(w,false,'Time ran out')}/>:
    <section className="prompt">
-    {[5,6].includes(i)&&<button className="skip-word" disabled={done} onClick={()=>grade(w,false,'Skipped',{skipping:true})}>Skip →</button>}
-    <small>{i===5||i===6?'Translate into Italian':s.rev?'English to Italian':'Italian to English'}</small>
-    <h1>{i===5||i===6?w.en:prompt}</h1>
+    {(i===5)&&<button className="skip-word" disabled={done} onClick={()=>grade(w,false,'Skipped',{skipping:true})}>Skip →</button>}
+    <small>{i===5?'Translate into Italian':s.rev?'English to Italian':'Italian to English'}</small>
+    <h1>{i===5?w.en:prompt}</h1>
    </section>}
-  {i===6?<Scramble word={w.it} done={done} submit={value=>grade(w,clean(value)===clean(w.it),value)}/>:
+  {
    i===5?<TypeAnswer done={done} submit={value=>grade(w,checkTyped(value,w.it,i===5),value)}/>:
    <div className="choices">{options.map(x=><button key={x.id} disabled={done}
     className={done&&x===w?'good':chosen===x?'wrong':''}
