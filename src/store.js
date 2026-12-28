@@ -94,7 +94,7 @@ export function init(fn){
  if(read.result)({log,pending,cursor,owner=''}=read.result)
  if(!owner&&!log.length&&!pending.length){log.push({type:'start',id:uid(),at:Date.now()});persist()}
  auth=JSON.parse(localStorage.getItem(prefix+'access')||'null');ready=true;notify();sync()}}
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?refresh=2',{updateViaCache:'none'}).catch(()=>{})
  const tick=()=>{notify();sync()}
  const check=()=>{auth=JSON.parse(localStorage.getItem(prefix+'access')||'null');tick()}
  window.addEventListener('storage',check)

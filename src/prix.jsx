@@ -66,12 +66,13 @@ export function Prix({config,all,exit,Game,records,attempts}){
  {pool.length<10&&<p>Restore 10 eligible words or retire from this cup.</p>}
  <div className="circuit">{gp.races.map((k,j)=><span key={k} className={j===next?'lime':''}>{j<next?'✓ ':''}{games[k]}</span>)}</div></>}
  </div>
- <div className="stand-row labels"><span>#</span><span>Driver</span><span>{next?'Finish':'Skill'}</span><span>Right</span><span>Pts</span></div>
+ <div className="stand-row labels"><span>#</span><span>Driver</span><span>Finish</span><span>Right</span><span>Time</span><span>Pts</span></div>
  {rows.map((d,j)=><div className={'stand-row '+(d.me?'human':'')} key={d.name}>
  <b>{j+1}</b><span><Driver d={d}/>{d.name}</span>
- <span>{d.last?'#'+d.last.place:d.me?'You':d.skill+'%'}</span><span>{d.last?d.last.score+'/10':'—'}</span>
+ <span>{d.last?'#'+d.last.place:'—'}</span><span>{d.last?d.last.score+'/10':'—'}</span>
+ <span className="race-time">{d.last?(d.last.ms/1000).toFixed(3)+'s':'—'}</span>
  <b>{d.total}{d.last&&<small>+{d.last.points}</small>}</b></div>)}
- {next>0&&<details><summary>Last event times</summary>{gp.rounds[next-1].map(t=><div className="row spread" key={t.id}>{gp.drivers[t.id].name}<span>{(t.ms/1000).toFixed(2)}s</span></div>)}</details>}
+ {next>0&&<small className="race-note">Finish, right and time are for the last event. Faster times break ties on correct answers.</small>}
  {!done&&<button className="wide" onClick={()=>{if(confirm('Retire from this Grand Prix? You keep your word XP.')){add('start',{retire:gp.id});exit()}}}>Retire from cup</button>}
  </div>
 }

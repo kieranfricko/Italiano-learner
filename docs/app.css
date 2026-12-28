@@ -547,7 +547,7 @@ body:has(.mode-15) header{display:none}
 .race-header{text-align:center;padding:19px 12px;margin:6px 0}
 .race-header h1{margin:10px 0}.race-header small{color:#ffdf91}
 .circuit{display:flex;justify-content:center;flex-wrap:wrap;gap:5px 12px;margin-top:10px;font-size:.79rem}
-.stand-row{display:grid;grid-template-columns:7% 42% 15% 15% 21%;align-items:center;padding:5px 9px;border-radius:9px;margin:3px 0;background:linear-gradient(110deg,#263856,#122139);font-weight:650}
+.stand-row{display:grid;grid-template-columns:6% 31% 13% 13% 19% 18%;font-variant-numeric:tabular-nums;align-items:center;padding:5px 9px;border-radius:9px;margin:3px 0;background:linear-gradient(110deg,#263856,#122139);font-weight:650}
 .stand-row.labels{font-size:.78rem;background:transparent;color:#b6c5dc}
 .stand-row span:nth-child(2){display:flex;align-items:center;gap:8px}.driver{width:32px;height:32px;border-radius:50%}
 .stand-row>*:nth-child(n+3){text-align:right}.stand-row small{font-size:.7rem;margin-left:5px;color:#84edbe}
@@ -587,3 +587,14 @@ body:has(.mode-15) header{display:none}
 }
 @media(prefers-reduced-motion:reduce){.combo *,.combo:before,.combo:after,.podium *{animation:none!important}}
 .still .combo:before,.still .combo:after{animation:none}
+
+.race-note{display:block;margin:13px 4px 18px;line-height:1.45}
+@media(max-width:540px){
+ .stand-row{grid-template-columns:6% 32% 12% 13% 24% 13%;font-size:clamp(11px,3.4vw,14px);padding:5px}
+ .stand-row.labels{font-size:clamp(10px,3vw,12px)}
+ .stand-row small{display:block;margin:0;font-size:.8em}
+ .stand-row .driver{width:clamp(19px,6vw,26px);height:auto;flex:none}
+ .stand-row span:nth-child(2){gap:3px}
+ .stand-row .race-time{white-space:nowrap}
+ .site:has(.prix){padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+}
