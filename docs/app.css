@@ -998,3 +998,14 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 .dueSheet b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#73eeba}
 .dueSheet b small{margin-left:auto}.dueSheet .dueNo b{color:#ff9d9d}.dueSheet strong{display:block;margin-top:6px}
 @media(max-width:560px){.dueSheet>div{grid-template-columns:1fr;gap:8px}.dueSheet input:not([type=checkbox]){margin:0}.dueBar{padding-top:max(8px,env(safe-area-inset-top))}}
+.oss .ossline{min-height:38px;margin-bottom:8px;font-size:.9rem}
+.oss .combo{margin:0;font-size:1rem}
+.oss .prompt{background:radial-gradient(ellipse at top right,#642c54,transparent 78%),#16233d;padding:clamp(18px,5vh,44px) 12px}
+.oss .prompt small{font-weight:750;color:#ffcee0;letter-spacing:.08em;font-size:.74rem}
+.oss .prompt h1{margin:12px 0 2px;font-size:clamp(1.5rem,5.7vw,2.15rem)}
+.oss form input:not([type=checkbox]){font-size:1.15rem;text-align:center;margin:14px 0 10px;scroll-margin-top:160px}
+.oss form input:focus{outline:2px solid #f494bb}
+.oss form button.primary{flex:1}
+.ossfeedback{display:grid;gap:3px;margin:14px 0;padding:10px 8px;background:#101e33;border-radius:15px}
+.ossfeedback strong{font-size:1.1rem}
+@media(max-width:560px){.oss .prompt{padding:16px 8px}.oss .ossline{margin:0;min-height:32px}.ossfeedback{margin:8px 0;padding:7px}.oss form button{padding:11px 18px}}

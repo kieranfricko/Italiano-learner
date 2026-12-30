@@ -2,16 +2,16 @@ import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {Serpente} from './snake'
 import {TagMenu,Launcher} from './launcher'
 import {Blocchi} from './blocchi'
-import {Blocks,Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {Infinity as LoopIcon,Blocks,Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
 import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
-import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
+import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,weakest,bonus,lowerWins} from './arcade'
 import {Combo,Reaction} from './extras'
 import {arcade} from './competition'
 import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Peek,Fuse} from './modes'
-export const icons={23:Blocks,22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
+export const icons={24:LoopIcon,23:Blocks,22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">
@@ -31,15 +31,15 @@ export function Setup({m,all,tags,start,records}){
  let pool=eligible(all).filter(w=>(!fav||w.fav)&&(!weak||w.attempts.length&&w.pct<60)&&(!selected.length||w.tags.some(t=>selected.includes(t))))
  if(i===15)pool=pool.filter(w=>/^[a-zàèéìòù]{1,12}$/i.test(w.it))
  if(n>1)pool=distinctWords(pool)
- if((i===5))pool=pool.filter(w=>[...w.it].some(isLetter))
+ if(i===5||i===24)pool=pool.filter(w=>[...w.it].some(isLetter))
  const valid=pool
  return <><h2>{games[i]}</h2>
  <button disabled={valid.length<n} className="primary wide" onClick={()=>start({i,pool:valid,rev})}><Play/>Play game</button>
  <p>{description} · <b className="lime">+{xp} XP per {[1,10].includes(i)?'pair':'correct answer'}</b>
- {i===10&&<> · No XP loss for misses</>}{i!==10&&i!==5&&<> · <b className="bad">−{xp/2} for a miss</b></>}</p>
+ {i===10&&<> · No XP loss for misses</>}{i!==10&&i!==5&&i!==24&&<> · <b className="bad">−{xp/2} for a miss</b></>}</p>
  {rules[i].help&&<p>{rules[i].help}</p>}
  <small>Regular games build mastery up to 90%. La Prova unlocks the final 10%.</small>
- {i===5&&<p>One typo is OK. Other misses stay in this round’s transcript and won’t change your word stats or XP.</p>}
+ {(i===5||i===24)&&<p>One typo is OK. Other misses stay in this round’s transcript and won’t change your word stats or XP.</p>}
  {board&&<details open className="score-preview"><summary><Trophy size={18}/> Top 5 · {board}</summary><Board {...{i,records}}/></details>}
  <TagMenu {...{tags,selected,set}}/>
  {[[fav,F,'Favorites only'],[weak,W,'Weak words only · practiced, below 60%'],...(reverse?[[rev,R,'Show English first']]:[])].map(([v,f,t])=><label className="check" key={t}><input type="checkbox" checked={v} onChange={()=>f(!v)}/>{t}</label>)}
@@ -62,7 +62,10 @@ function GameClock({i,begin}){
  const left=Math.max(0,Math.ceil((begin+blitzMs-now)/1000))
  return <b className={'game-clock '+(i===0&&left<=10?'bad':'lime')}><Timer size={18}/>{i===1?timer(now-begin):left+'s'}</b>
 }
-export function Game({config,exit,records,all,attempts,onRace}){
+export function Game(props){
+ return props.config.i===24?<Ossessione {...props}/>:<ArcadeGame {...props}/>
+}
+function ArcadeGame({config,exit,records,all,attempts,onRace}){
  const [initialAwards,baseline]=useState(()=>new Set(awards({attempts,records})))
  const [s,S]=useState(()=>round(config.i,config.pool,config.rev)),[leave,L]=useState(false)
  const {i,pool,rev,deck,answer,begin,score,lives,roundId}=s,game=games[i],w=deck[0]
@@ -289,4 +292,80 @@ function Falling({prompt,asked,done,expired}){
    <h1 ref={token} className="falling-word">{prompt}</h1>
   </div>
  </section>
+}
+
+function Ossessione({config,all,records,exit}){
+ const [run]=useState(()=>({id:uid(),begin:Date.now(),ids:new Set(config.pool.map(w=>w.id)),seen:new Map(),again:new Map(),log:[],combo:0,peak:0,xp:0,right:0}))
+ const pool=eligible(all).filter(w=>run.ids.has(w.id))
+ const [id,setId]=useState(()=>weakest(pool,run.seen,run.again,0)?.id)
+ const [finished,end]=useState(false),[text,type]=useState(''),[limit,more]=useState(50)
+ const input=useRef(null),lock=useRef(false)
+ const w=pool.find(v=>v.id===id)
+ const n=run.log.length,last=run.log[n-1]
+ useLayoutEffect(()=>{
+  lock.current=false
+  if(finished)window.scrollTo(0,0)
+  else if(!w&&pool.length){type('');setId(weakest(pool,run.seen,run.again,n).id)}
+  else if(!w)finish()
+ },[finished,n,w?.id])
+ function finish(){
+  if(run.ended)return
+  run.ended=true
+  if(!n)return exit()
+  const ms=Date.now()-run.begin
+  add('record',{game:games[24],scoring:2,roundId:run.id,ms,seconds:Math.round(ms/1000),score:run.peak,combo:run.peak,correct:run.right,count:n,xp:run.xp})
+  end(true)
+ }
+ function answer(skip){
+  if(lock.current||run.ended||!w||(!skip&&![...text].some(isLetter)))return
+  lock.current=true
+  const given=text.trim()
+  const exact=pool.find(v=>clean(v.en)===clean(w.en)&&clean(v.it)===clean(given))
+  const ok=!skip&&(!!exact||checkTyped(given,w.it,true))
+  const delta=ok?regularDelta(w,rules[24].xp):0
+  run.combo=ok?run.combo+1:0
+  run.peak=Math.max(run.peak,run.combo)
+  run.seen.set(w.id,n)
+  run.again.delete(w.id)
+  if(ok){
+   run.right++
+   run.xp+=delta
+   add('attempt',{game:games[24],word:w.id,roundId:run.id,combo:run.combo,ok,delta,regular:true,direction:'written'})
+  }else run.again.set(w.id,n+Math.min(5,pool.length))
+  run.log.push({en:w.en,it:w.it,given,ok,skip,delta,typo:ok&&!exact})
+  const updated=pool.map(v=>v===w?{...v,pct:v.pct+delta,attempts:[{at:Date.now()}]}:v)
+  setId(weakest(updated,run.seen,run.again,n+1).id)
+  type('')
+  input.current?.focus()
+  refresh(x=>x+1)
+ }
+ const [,refresh]=useState(0)
+ if(finished)return <div className="game result">
+  <div className="result-actions"><button onClick={exit}><ArrowLeft/>Games</button></div>
+  <Trophy size={40} className="lime"/><h1>{run.peak} in a row</h1>
+  <p>{run.right} / {n} right · {Math.round(100*run.right/n)}% · +{run.xp} XP</p>
+  <Board i={24} records={records} current={run.id}/>
+  <h3>Transcript · Latest first</h3>
+  {run.log.slice(-limit).reverse().map((a,j)=><div className="answer-line" key={j}>
+   {a.ok?<Check className="lime"/>:<X className="bad"/>}
+   <div><b>{a.en}</b> · {a.it}{(!a.ok||a.typo)&&<small>{a.skip?'Skipped':(a.typo?'Accepted':'You typed')+' · '+a.given}</small>}</div><b>+{a.delta}</b>
+  </div>)}
+  {n>limit&&<button onClick={()=>more(limit+50)}>Show earlier answers</button>}
+ </div>
+ if(!w)return null
+ return <div className="game playing oss">
+  <div className="game-top"><div className="row spread"><button onClick={finish}><X size={17}/>End</button><h3>Ossessione</h3><b className="lime">+{run.xp} XP</b></div></div>
+  <div className="ossline row spread"><small>{Math.min(25,pool.length)} in rotation</small>{run.combo>=5?<Combo value={run.combo}/>:<b>{run.combo} streak</b>}<small>{run.right}/{n} right</small></div>
+  <section className="prompt"><small>ENGLISH → ITALIAN · {w.pct}%</small><h1>{w.en}</h1></section>
+  <form onSubmit={e=>{e.preventDefault();answer(false)}}>
+   <input autoFocus ref={input} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go" lang="it" aria-label="Type in Italian" placeholder="Type in Italian" value={text} onChange={e=>type(e.target.value)}/>
+   <div className="row" onPointerDown={e=>e.preventDefault()}>
+    <button type="button" onClick={()=>answer(true)}>Skip</button>
+    <button className="primary" disabled={![...text].some(isLetter)}>Check <Check size={18}/></button>
+   </div>
+  </form>
+  <div className="ossfeedback" aria-live="polite" key={n}>{last?<><small>{last.en}</small>
+   <strong className={last.ok?'lime':'bad'}>{last.skip?'Skipped':last.ok?(last.typo?'Typo accepted':'Correct'):'Missed'} · {last.it}</strong>
+   <small>{last.ok?last.delta?'+'+last.delta+' XP':'Ready for La Prova':pool.length>1?'Coming back soon':'Try again'}</small></>:<small>Enter to check · No XP loss</small>}</div>
+ </div>
 }

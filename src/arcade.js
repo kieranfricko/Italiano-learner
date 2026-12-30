@@ -2,6 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 24:{description:'Endless Italian typing',minimum:1,xp:8,board:'Longest correct streak',help:'Type the Italian translation and press Enter. Your 25 lowest-mastery words rotate as you improve. Misses and skips come back after a few prompts. End whenever you like.'},
  23:{description:'Clear rows and columns',minimum:6,xp:4,board:'Highest score',reverse:true,help:'Drag pieces onto the grid. After every three pieces, translate one word to continue. One wrong answer or no room ends your run. Each square scores 1 point. Clearing lines together earns 10 × lines² extra.'},
  22:{description:'Serie A · 38 matches',xp:4},
  21:{description:'La difesa del borgo',xp:4,board:'Most waves cleared'},
@@ -104,4 +105,19 @@ export function topFive(records,i){
 }
 export const bonus=score=>Math.max(1,3-Math.floor(score/10)*.5)
 export const peekTime=score=>Math.max(550,2000-200*Math.floor(score/5))
-export const xpChange=(i,ok)=>ok?rules[i].xp:(i===5||i===10)?0:-rules[i].xp/2
+export const xpChange=(i,ok)=>ok?rules[i].xp:(i===5||i===10||i===24)?0:-rules[i].xp/2
+
+// Re-rank after each answer. A miss has a short cooldown, even on very small decks.
+export function weakest(pool,seen,again,turn){
+ const recent=w=>seen.get(w.id)??-1
+ const rank=pool.slice().sort((a,b)=>a.pct-b.pct||
+   (a.attempts[0]?.at||0)-(b.attempts[0]?.at||0))
+ const group=rank.slice(0,25)
+ const retry=rank.filter(w=>again.has(w.id)&&again.get(w.id)<=turn)
+  .sort((a,b)=>again.get(a.id)-again.get(b.id))[0]
+ const fresh=group.filter(w=>!again.has(w.id)&&(turn===0||recent(w)<turn-1))
+ const batch=fresh.length?fresh:group
+ const oldest=Math.min(...batch.map(recent))
+ const ties=batch.filter(w=>recent(w)===oldest)
+ return retry||ties[Math.floor(Math.random()*ties.length)]
+}
