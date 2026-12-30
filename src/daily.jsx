@@ -42,7 +42,7 @@ export function DailySetup({m,all,daily,today,records,start}){
  return <><h2>{games[i]}</h2>
  <button className="primary wide" disabled={!r&&pool.length<min} onClick={play}><Play/>{r?.done?'View results':r?'Resume game':'Play game'}</button>
  {!r&&pool.length<min&&<p className="bad">Need {min} distinct Italian {isWord?'word':'words'} with 3–12 letters. You have {pool.length}.</p>}
- {r?.done?<p>Played today · {isWord?r.it+' — '+r.en:timer(r.ms)}</p>:<p>{isWord?'Guess one Italian word in six tries. Any letters count. Accents are optional. Earn up to 10 mastery points, capped at 90%.':'Drag across 12 Italian words in any direction. Accents are simplified. The clock keeps running if you leave. No XP.'}</p>}
+ {r?.done?<p>Played today · {isWord?r.it+' — '+r.en:timer(r.ms)}</p>:<p>{isWord?'Guess one Italian word in six tries. Any letters count. Accents are optional. Earn up to 10 mastery points, capped at 90%.':'Find 12 Italian words in any direction. Drag or tap the two ends. Accents are simplified. The clock keeps running if you leave. No XP.'}</p>}
  <small>One play per day · Resets at local midnight</small>
  <Summary {...{i,records}}/></>
 }
@@ -63,7 +63,7 @@ export function DailyGame({daily,today,config,all,exit,records}){
  if(i===18)return <Links {...{r,exit,all,today}}/>
  if(guess&&r.dailyKey===keyFor(i,today))return <Parola {...{r,move,exit,records}}/>
  return <div className="game daily-play">
- <div className="row spread game-top"><button onClick={exit}><ArrowLeft/>Games</button><b>{games[i]}</b></div>
+ <div className="row spread game-top"><button onPointerUp={e=>{if(e.pointerType==='touch'&&e.isPrimary&&e.currentTarget.contains(document.elementFromPoint(e.clientX,e.clientY))){e.preventDefault();exit()}}} onClick={exit}><ArrowLeft/>Games</button><b>{games[i]}</b></div>
  {r.dailyKey!==keyFor(i,today)?<p>A new puzzle is ready. Return to Games to play.</p>:r.done?<><section className="day-win"><small>{r.win?'BRAVISSIMO!':'TRY AGAIN TOMORROW'}</small>
  <h1>{timer(r.ms)}</h1><b>12 words found</b>
  <p>Time only · Played today</p></section>
@@ -156,26 +156,61 @@ function Parola({r,move,exit,records}){
   </dialog>
  </section>
 }
+const inks=['#24d9f3','#f6c549','#fe8fb7','#7ad984','#ba9aff','#fa9978','#43ddbb','#8db4ff','#ec91ef','#e4ef69','#ff8184','#91eadf']
 function Cerca({r,move}){
  const {grid,size:n,targets,moves}=r
- const [now,N]=useState(Date.now),[path,P]=useState([]),start=useRef(null)
- useEffect(()=>{const id=setInterval(()=>N(Date.now()),100);return ()=>clearInterval(id)},[])
+ const [now,N]=useState(Date.now),[path,P]=useState([]),start=useRef(null),anchor=useRef(null)
+ useEffect(()=>{const id=setInterval(()=>N(Date.now()),150);return ()=>clearInterval(id)},[])
  function cell(e){
   const rect=e.currentTarget.getBoundingClientRect()
-  const coord=(p,o)=>Math.max(0,Math.min(n-1,Math.floor((p-o)*n/rect.width)))
-  return coord(e.clientY,rect.top)*n+coord(e.clientX,rect.left)
+  const coord=(p,o,d)=>Math.max(0,Math.min(n-1,Math.floor((p-o)*n/d)))
+  return coord(e.clientY,rect.top,rect.height)*n+coord(e.clientX,rect.left,rect.width)
  }
+ function snap(a,b){
+  const x=a%n,y=Math.floor(a/n),dx=b%n-x,dy=Math.floor(b/n)-y
+  const angle=Math.round(Math.atan2(dy,dx)*4/Math.PI)*Math.PI/4
+  const u=Math.round(Math.cos(angle)),v=Math.round(Math.sin(angle))
+  let k=Math.round((dx*u+dy*v)/(u*u+v*v))
+  while(k&&(x+u*k<0||x+u*k>=n||y+v*k<0||y+v*k>=n))k--
+  return line(a,a+k*(u+n*v),n)
+ }
+ function begin(e){
+  if(!e.isPrimary||e.button!==0)return
+  const a=cell(e)
+  start.current={a,id:e.pointerId}
+  e.currentTarget.setPointerCapture(e.pointerId)
+  P(snap(anchor.current??a,a))
+ }
+ function trace(e){
+  const down=start.current
+  if(!down||down.id!==e.pointerId)return
+  const b=cell(e)
+  if(b!==down.a)anchor.current=null
+  P(snap(anchor.current??down.a,b))
+ }
+ function reset(){start.current=null;anchor.current=null;P([])}
  function end(e){
-  if(start.current==null)return
-  const path=line(start.current,cell(e),n)
-  start.current=null;P([])
-  const text=path.map(j=>grid[j]).join('')
-  const index=targets.findIndex((w,j)=>!moves.some(m=>m.index===j)&&[text,[...text].reverse().join('')].includes(fold(w)))
-  if(index>=0)move({index,path})
+  const down=start.current
+  if(!down||down.id!==e.pointerId)return
+  const b=cell(e),a=anchor.current??down.a
+  if(anchor.current==null&&down.a===b){
+   start.current=null;anchor.current=b;P([b]);return
+  }
+  const cells=snap(a,b)
+  reset()
+  const text=cells.map(j=>grid[j]).join(''),rev=[...text].reverse().join('')
+  const index=targets.findIndex((w,j)=>!moves.some(m=>m.index===j)&&[text,rev].includes(fold(w)))
+  if(index>=0)move({index,path:cells})
  }
  const found=new Set(moves.flatMap(x=>x.path))
+ function stroke(cells,color,k){
+  const a=cells[0],b=cells.at(-1)
+  return <line key={k} x1={a%n+.5} x2={b%n+.5} y1={Math.floor(a/n)+.5} y2={Math.floor(b/n)+.5} stroke={color} strokeWidth=".84" strokeLinecap="round" opacity=".83"/>
+ }
  return <><div className="row spread hunt-head"><b>{moves.length} / 12 found</b><b>{timer(now-r.begin)}</b></div>
- <div className="hunt" style={{gridTemplateColumns:'repeat('+n+',1fr)'}} onPointerDown={e=>{if(!e.isPrimary)return;e.currentTarget.setPointerCapture(e.pointerId);start.current=cell(e);P([start.current])}} onPointerMove={e=>{if(start.current!=null&&e.isPrimary)P(line(start.current,cell(e),n))}} onPointerCancel={()=>{P([]);start.current=null}} onPointerUp={e=>e.isPrimary&&end(e)}>
- {[...grid].map((c,j)=><b key={j} className={path.includes(j)?'drag':found.has(j)?'found':''}>{c}</b>)}</div>
- <div className="targets">{targets.map((w,j)=><span key={j} className={moves.some(x=>x.index===j)?'cross':''}>{w}</span>)}</div></>
+ <div className="hunt" style={{'--n':n}} onContextMenu={e=>e.preventDefault()} onPointerDown={begin} onPointerMove={trace} onPointerCancel={reset} onPointerUp={end}>
+ <svg aria-hidden="true" viewBox={'0 0 '+n+' '+n}>{moves.map(m=>stroke(m.path,inks[m.index],m.index))}{path.length>0&&stroke(path,'#fafaff','drag')}</svg>
+ {[...grid].map((c,j)=><b key={j} className={path.includes(j)||found.has(j)?'ink':''}>{c}</b>)}</div>
+ <div className="targets">{targets.map((w,j)=><span key={j} style={{'--ink':inks[j]}} className={moves.some(x=>x.index===j)?'cross':''}>{w}</span>)}</div>
+ <small>Drag across a word or tap its first and last letters.</small></>
 }

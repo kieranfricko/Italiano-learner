@@ -100,7 +100,6 @@ export function badgeSeries({attempts,records}){
   ['Rainmaker','Clear words in one Falling run',score(8),[3,8,15,30,50],8],
   ['Defuser','Score in one Bomb Squad',score(9),[3,10,20,40,65],9],
   ['Perfect recall','Finish Memory in at most',best(10)?.count??null,[40,28,20,16,12],10,' moves',true],
-  ['Autostrada','Drive in one Traffic run',records.reduce((best,r)=>r.game===games[11]&&!r.exhibition?Math.max(best,r.score||0):best,0),[3,10,20,35,50],11,' km'],
   ['Eagle eye','Reach a Quick Peek streak of',score(12),[2,5,10,20,35],12],
   ['Snake charmer','Eat correct apples in one run',score(15),[5,10,20,35,50],15],
   ['Every day','Finish daily word puzzles',records.filter(r=>r.game===games[16]).length,[1,7,15,30,100],16],

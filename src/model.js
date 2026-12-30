@@ -2,7 +2,7 @@ export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Campione','Leggenda']
 export const masteryStarts=[0,20,40,60,80,90,100]
 export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff','#ffda78']
-export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory','Traffic Control','Quick Peek','La Prova','La Difesa','Serpente','Parola del Giorno','Cerca','Connections','Reaction Time','Grand Prix','La difesa del borgo']
+export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory',null,'Quick Peek','La Prova','La Difesa','Serpente','Parola del Giorno','Cerca','Connections','Reaction Time','Grand Prix','La difesa del borgo']
 export const norm=s=>s.normalize('NFC').trim().toLowerCase().replaceAll('’',"'").replace(/\s+/g,' ')
 export const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 export const day=(t=Date.now())=>new Date(t).toLocaleDateString('sv-SE')
@@ -135,9 +135,15 @@ export function derive(events){
 }
 export function pick(pool,n){
  const a=pool.map(w=>({w,k:-Math.log(Math.random())/([25,25,20,15,10,5,2,1][w.level])}))
- return a.sort((a,b)=>a.k-b.k).slice(0,n).map(x=>x.w)
+ return a.sort((a,b)=>newFirst(a.w,b.w)||a.k-b.k).slice(0,n).map(x=>x.w)
 }
-export function eligible(words,minimum,include){
- const base=words.filter(w=>w.level!==7)
- return include?words:[...base,...shuffle(words.filter(w=>w.level===7)).slice(0,Math.max(0,minimum-base.length))]
+export const newFirst=(a,b)=>Number(b.level===0)-Number(a.level===0)
+export function eligible(words){
+ return words.filter(w=>w.level!==7&&w.pct!==100)
+}
+export const threshold=level=>25*(level-1)*(level+2)
+export function account(attempts){
+ const xp=attempts.reduce((sum,a)=>sum+earned(a),0)
+ const level=Math.max(1,Math.floor((Math.sqrt(9+4*Math.max(0,xp)/25)-1)/2))
+ return {xp,level,base:threshold(level),next:threshold(level+1)}
 }

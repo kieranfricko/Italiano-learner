@@ -1,8 +1,9 @@
+import {eligible,newFirst} from './model.js'
 export const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toUpperCase()
 export const keyFor=(i,today)=>i+'-'+today
 export function poolFor(all){
  const seen=new Set()
- return all.filter(w=>{
+ return eligible(all).sort(newFirst).filter(w=>{
   const v=fold(w.it)
   if(!/^[A-Z]{3,12}$/.test(v)||seen.has(v))return false
   seen.add(v);return true
@@ -16,7 +17,7 @@ export function deckFor(pool,key){
   for(let i=a.length-1;i;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}
   return a
  }
- const order=mix(pool.slice())
+ const order=mix(pool.slice()).sort(newFirst)
  if(key.startsWith('16-')){
   const {id:word,it,en}=order[0]
   return {word,it,en}

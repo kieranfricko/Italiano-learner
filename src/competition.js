@@ -1,16 +1,24 @@
-import {day,earned,games,shuffle,uid,norm,eligible} from './model.js'
+import {poolFor,keyFor} from './puzzles.js'
+import {day,earned,games,shuffle,uid,norm,eligible,newFirst} from './model.js'
 import {distinctWords,isLetter,rules} from './arcade.js'
 
-export const arcade=[19,15,0,1,9,10,11,12,4,5,8]
-export function gamePool(i,words,legend=false){
+export const arcade=[19,15,0,1,9,10,12,4,5,8]
+export function gamePool(i,words){
+ words=eligible(words)
  const n=rules[i].minimum
  if(i===15)words=words.filter(w=>/^[a-zàèéìòù]{1,12}$/i.test(w.it))
  if(i===5)words=words.filter(w=>[...w.it].some(isLetter))
  if(n>1)words=distinctWords(words)
- return eligible(words,n,legend)
+ return words
 }
-export function randomGame(all,played){
- for(const i of shuffle(arcade).sort((a,b)=>Number(played(a))-Number(played(b)))){
+export function randomGame(all,played,{daily={},tags={},today=day()}={}){
+ const dailies=[16,17,18].filter(i=>!daily[keyFor(i,today)]?.done)
+ for(const i of shuffle([...arcade,...dailies]).sort((a,b)=>Number(played(a))-Number(played(b)))){
+  if(i>=16&&i<=18){
+   const key=keyFor(i,today)
+   if(daily[key]||(i===18?grouping(all,tags,key):poolFor(all).length>=(i===16?1:12)))return {setup:i}
+   continue
+  }
   const pool=gamePool(i,all)
   if(pool.length>=rules[i].minimum)return {i,pool,rev:false}
  }
@@ -20,7 +28,7 @@ export function grouping(all,tags,key){
  for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)
  const mix=a=>a.map(v=>[seed=(Math.imul(seed,1664525)+1013904223)>>>0,v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
  const byName=new Map(),byTag=new Map()
- for(const w of all){
+ for(const w of eligible(all)){
   const k=norm(w.it)
   if(!/^\p{L}+$/u.test(k))continue
   if(byName.has(k)){byName.set(k,null);continue}
@@ -30,7 +38,8 @@ export function grouping(all,tags,key){
   if(!byTag.has(t))byTag.set(t,[])
   byTag.get(t).push(w)
  }
- const candidates=mix([...byTag.keys()].filter(t=>byTag.get(t).length>=4).sort())
+ const fresh=t=>Math.min(4,byTag.get(t).filter(w=>!w.level).length)
+ const candidates=mix([...byTag.keys()].filter(t=>byTag.get(t).length>=4).sort()).sort((a,b)=>fresh(b)-fresh(a))
  if(candidates.length<4)return null
  let budget=3500
  function search(chosen,offset){
@@ -45,7 +54,7 @@ export function grouping(all,tags,key){
    return
   }
   // A card may belong to only one of the four puzzle tags.
-  const groups=chosen.map((t,j)=>({name:tags[t].name,words:mix(pools[j].slice().sort((a,b)=>a.id.localeCompare(b.id))).sort((a,b)=>Number(a.level===7)-Number(b.level===7)).slice(0,4).map(({id,it})=>({id,it}))}))
+  const groups=chosen.map((t,j)=>({name:tags[t].name,words:mix(pools[j].slice().sort((a,b)=>a.id.localeCompare(b.id))).sort(newFirst).slice(0,4).map(({id,it})=>({id,it}))}))
   return {groups,order:mix(groups.flatMap(g=>g.words.map(w=>w.id)))}
  }
  return search([],0)
@@ -58,7 +67,7 @@ export const names=['Maria','Giuseppe','Anna','Giovanni','Antonio','Francesco','
 export const points=[25,20,16,13,11,10,9,8,7,6,5,4,3,2,1]
 export function newCup(tags){
  const bots=shuffle(names).slice(0,14).map((name,j)=>({name,skill:Math.round(47+j*3.4+Math.random()*5)}))
- return {id:uid(),tags,races:shuffle([0,8,11,19,4]),drivers:[{name:'Kieran',me:true},...shuffle(bots)],rounds:[]}
+ return {id:uid(),tags,races:shuffle([0,8,12,19,4]),drivers:[{name:'Kieran',me:true},...shuffle(bots)],rounds:[]}
 }
 export function standings(cup){
  const rows=cup.drivers.map((d,id)=>{
@@ -72,19 +81,8 @@ export function race(cup,result){
  const rows=cup.drivers.map((d,id)=>{
   if(d.me)return {id,score:result.score,ms:result.ms}
   const chance=Math.min(.99,d.skill/100+(Math.random()-.5)*.16)
-  if(i===11){
-   let score=0,ms=0
-   while(score<10){
-    ms+=Math.max(900,2100-score*65)
-    if(Math.random()<.13*(1-chance)){ms+=500;break}
-    ms+=1200+(1-chance)*2200+Math.random()*1500
-    if(Math.random()>=chance){ms+=1100;break}
-    score++;ms+=420
-   }
-   return {id,score,ms:Math.round(ms)}
-  }
   const score=Array.from({length:10},()=>Math.random()<chance).filter(Boolean).length
-  const pace=i===19?1.3:i===0?1.65:2.3
+  const pace=i===12?3.6:i===19?1.3:i===0?1.65:2.3
   const ms=Math.round(10000*pace*(1.4-chance*.5+Math.random()*.35))
   return {id,score,ms}
  }).sort((a,b)=>b.score-a.score||a.ms-b.ms).map((r,j)=>({...r,place:j+1,points:points[j]}))
@@ -92,13 +90,13 @@ export function race(cup,result){
 }
 export function mission(date){
  return [
-  ['unique',50,'Practice 50 different words'],
-  ['unique',25,'Practice 25 different words'],
-  ['correct',50,'Get 50 answers right'],
-  ['variety',4,'Finish four different games'],
-  ['combo',10,'Get 10 right in a row'],
-  ['xp',80,'Earn 80 net XP'],
-  ['promoted',3,'Promote three words']
+  ['xp',800,'Earn 800 net XP'],
+  ['correct',150,'Get 150 answers right'],
+  ['unique',100,'Practice 100 different words'],
+  ['xp',600,'Earn 600 net XP'],
+  ['combo',30,'Get 30 right in a row'],
+  ['variety',10,'Finish 10 different games'],
+  ['correct',250,'Get 250 answers right']
  ][new Date(date+'T12:00:00').getDay()]
 }
 export function totals(attempts,records,today=day()){

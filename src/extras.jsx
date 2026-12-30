@@ -6,14 +6,9 @@ export function Mission({all,records,attempts,played,start,open}){
  const {current}=totals(attempts,records)
  const [key,target,title]=mission(current.d)
  const count=current[key]
- function play(){
-  const config=randomGame(all,played)
-  if(config)start(config)
-  else open({bulk:true})
- }
  return <section className="quest"><div className="row spread"><small>{new Date().toLocaleDateString('en-US',{weekday:'long'})} mission</small><b>{count>=target?<><Check/>Complete</>:count+' / '+target}</b></div>
  <h3>{title}</h3><progress value={Math.min(target,Math.max(0,count))} max={target}/>
- <button className="wide" onClick={play}><Shuffle/>Random game</button></section>
+</section>
 }
 export function Records({attempts,records}){
  const {list,current,missions}=totals(attempts,records)

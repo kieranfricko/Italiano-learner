@@ -1,3 +1,4 @@
+import {TagMenu} from './launcher'
 import {useEffect,useLayoutEffect,useState,useRef,useId} from 'react'
 import {Crown,Shield,ChevronRight,Play,ArrowLeft,Trophy,Check,X,Hourglass,LockKeyhole,Timer,ShieldCheck,SlidersHorizontal,Search} from 'lucide-react'
 import {PROVA,DEFENSE,readyAt,trialDelta,shuffle,date,signed,uid,games,norm} from './model'
@@ -76,7 +77,7 @@ export function TrialSetup({m,all,tags,start}){
  function launch(){
   const pool=[]
   for(const w of shuffle(eligible).sort((a,b)=>Number(!!b.passedAt)-Number(!!a.passedAt))){
-   const opts=optionsFor(w,all)
+   const opts=optionsFor(w,defense?all:all.filter(v=>v.pct!==100))
    if(opts.length===8)pool.push({w,options:opts})
    if(pool.length===5)break
   }
@@ -89,11 +90,7 @@ export function TrialSetup({m,all,tags,start}){
   <p>{defense?'Defend each word 30 days after reaching Leggenda. Win all three challenges to earn a permanent trophy. One or more misses send that word back to 90%.':
    'Regular games take you to 90%. Pass all three challenges to reach 95%, then pass again at least 24 hours later for 100% and Leggenda. Each miss costs 2 points instead.'}</p>
   <div className="trial-note">{defense?'Build first, then translate both ways in four seconds each.':'Translate both ways in five seconds each, then build the Italian word.'} Choose from eight answers. The letter challenge is untimed.</div>
-  {ready.length>0&&<><h3>Choose tags</h3><div className="chips">
-   <button className={!selected.length?'on':''} onClick={()=>{set([]);E('')}}>All words</button>
-   {Object.entries(tags).filter(([k,t])=>!t.hidden&&ready.some(w=>w.tags.includes(k))).map(([k,t])=>
-    <button key={k} className={selected.includes(k)?'on':''} onClick={()=>{set(selected.includes(k)?selected.filter(x=>x!==k):[...selected,k]);E('')}}>{t.name}</button>)}
-  </div></>}
+  {ready.length>0&&<TagMenu tags={tags} words={ready} selected={selected} set={ids=>{set(ids);E('')}}/>}
   <h3>{plural(eligible.length)} ready</h3>
   {waiting.length>0&&<p><Hourglass size={16}/> Next unlock · {when(waiting[0].at)} ({waiting.length} waiting)</p>}
   {!ready.length&&!waiting.length&&<p>{defense?'Reach 100% in La Prova to start the 30-day wait.':'Get a word to 90% in any regular game to qualify.'}</p>}

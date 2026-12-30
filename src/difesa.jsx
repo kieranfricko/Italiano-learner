@@ -1,3 +1,4 @@
+import {TagMenu} from './launcher'
 import {useState,useRef,useLayoutEffect,useMemo} from 'react'
 import {Heart,Coins,Castle,Play,Pause,Menu,X,Flame,Snowflake,Zap,ChevronsRight,Swords,Save,ArrowLeft} from 'lucide-react'
 import {games,uid,eligible,pick,regularDelta,signed,date} from './model'
@@ -28,8 +29,7 @@ export function BorgoSetup({all,tags,defense,start,records}){
  <button className="primary wide" onClick={play} disabled={!defense&&!valid}><Play/>{defense?'Riprendi · Ondata '+defense.wave:'Gioca · Toscana'}</button>
  <p>Defend the village for as many waves as you can. Turn your phone sideways. Pick a tower, then tap the grass. Tap a tower to upgrade it. Giulia, your hero in blue, can move for free.</p>
  <p>After each wave, answer five questions. Each correct answer earns €10 and +4 XP. A miss costs 2 XP. A perfect set adds €25. Keep your streak across waves for up to €150 extra.</p>
- {!defense&&<><h3>Tag</h3><div className="chips"><button onClick={()=>S([])} className={!sel.length?'on':''}>Tutti</button>
- {Object.entries(tags).filter(([,v])=>!v.hidden).map(([k,v])=><button key={k} className={sel.includes(k)?'on':''} onClick={()=>S(sel.includes(k)?sel.filter(t=>t!==k):[...sel,k])}>{v.name}</button>)}</div></>}
+ {!defense&&<TagMenu tags={tags} selected={sel} set={S}/>}
  {!valid&&<p className="bad">You need five distinct words and translations.</p>}
  <h3>Top 5 · Ondate superate</h3>
  {rows.length?rows.map((r,j)=><p key={r.roundId} className="row spread">#{j+1} · {date(r.at)}<b>{r.score}</b></p>):<small>Nessun record</small>}
