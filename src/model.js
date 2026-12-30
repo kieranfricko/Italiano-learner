@@ -1,3 +1,4 @@
+import {award,steps} from './review.js'
 import {coreSets} from './core1000.js'
 export const deckVersion='italy-core-1'
 export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966','#aaff47','#9db4ff']
@@ -60,7 +61,9 @@ export function measure(attempts){
  for(const a of modern.sort((a,b)=>a.at-b.at)){
   const prev=pct
   let delta=a.delta
-  if(a.trial){
+  if(a.review){
+   delta=a.delta=a.ok?award(pct,a.step):0
+  }else if(a.trial){
    const state={pct,legendAt,trophyAt,passedAt}
    // Recheck eligibility on replay in case two offline devices tested the same word.
    if(readyAt(state,a.trial)>a.at)continue
@@ -121,7 +124,7 @@ function replay(events,core=false){
  for(const {type,data,at} of events)if(type==='words')for(const w of data){
   if(w.it&&w.en&&!words[w.id])words[w.id]={id:w.id,attempts:[],added:at,tags:[]}
  }
- for(const {type,data:d,at} of events){
+ for(const {type,data:d,at,id:eventId} of events){
  // Unslotted legacy matches retain vocabulary events but never populate new saves.
  if(type==='reset'&&!d)saves.fill(null)
  if(type==='start'&&d?.calcio){
@@ -143,7 +146,10 @@ function replay(events,core=false){
  if(type==='words')for(const w of d)if(words[w.id])Object.assign(words[w.id],w)
  // One synced event commits the entire session. A partial lesson never enters the journal.
  if(type==='start'&&Array.isArray(d?.impara))for(const id of d.impara){
-  if(words[id])words[id].learnedAt??=at
+  if(words[id]&&words[id].learnedAt==null){
+   words[id].learnedAt=at
+   words[id].lesson=eventId||String(at)
+  }
  }
  if((type==='start'||type==='attempt'||type==='record')&&d?.game)
   lastPlay.set(d.game,Math.max(at,lastPlay.get(d.game)||0))
@@ -156,6 +162,14 @@ function replay(events,core=false){
  if(type==='record'&&d.gp&&d.gp.id===cup?.id)cup=null
  if(type==='tag')tags[d.id]=d
  if(type==='settings')Object.assign(opts,d)
+ // A whole worksheet syncs as one event. Only the first submission can score.
+ if(type==='attempt'&&d.review&&steps.includes(d.step)&&Array.isArray(d.rows)){
+  for(const row of d.rows){
+   const w=words[row.word]
+   if(!w?.lesson||w.lesson+'-'+d.step!==d.review||w.attempts.some(a=>a.review===d.review))continue
+   w.attempts.push({...row,at,delta:0,direction:'en-it',game:'Impara Due',review:d.review,step:d.step,roundId:d.review})
+  }
+ }
  if(type==='attempt'&&words[d.word]){
   // One journal entry commits all three checks for a word together.
   if(d.checks) d.checks.forEach((check,k)=>words[d.word].attempts.push({
@@ -180,7 +194,7 @@ function replay(events,core=false){
   }
  }
  if(type==='record')records.push({...d,at})
- if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d){w.attempts=[];delete w.learnedAt};if(!d)records.length=0}
+ if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d){w.attempts=[];delete w.learnedAt;delete w.lesson};if(!d)records.length=0}
  }
  const byName=new Map()
  for(const [id,t] of Object.entries(tags))if(!t.hidden){

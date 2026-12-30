@@ -974,3 +974,27 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 .fortylist>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #28405a;padding:10px 0;margin-top:6px}
 .fortylist small{display:block}
 .fortylist b{white-space:nowrap}
+.impLink.dueLink{background:linear-gradient(115deg,#173552,#101e35);border-color:#315474;color:#8ed8ff;margin-top:0}
+.dueLink b{background:#b6fa45;color:#07211a;border-radius:20px;padding:4px 10px}
+.due h1{margin:14px 0}.due h2{margin-top:26px}
+.dueRows{display:grid;gap:9px;margin:12px 0}
+.dueRows button{width:100%;text-align:left;background:#11223b;border:1px solid #243e5f;padding:15px;gap:8px}
+.dueRows span{flex:1;min-width:0;overflow-wrap:anywhere}
+.dueRows small{display:block;margin-top:6px;font-weight:500}
+.dueRows b,.dueScore b{color:var(--lime)}
+.dueRows button:disabled{opacity:1;background:#0c182b}
+.dueRows button:disabled b{color:#a5bfdf}
+.due summary{cursor:pointer;padding:10px;color:#9aceff}
+.dueBar{position:sticky;top:0;z-index:1;background:#060e1ef7;padding:9px 0;margin-bottom:16px}
+.dueLabel{letter-spacing:.09em;color:#95d8ff;font-weight:800}
+.dueSheet{margin:18px 0}
+.dueSheet>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;border-bottom:1px solid #263852;padding:11px 0}
+.dueSheet label{display:flex;align-items:baseline;gap:9px;font-weight:650;line-height:1.35}
+.dueSheet label small{flex:none;width:20px;color:#8ca5c5;font-weight:500}
+.dueSheet input{margin:0;font-size:16px;scroll-margin-top:95px}
+.dueSheet input:focus{outline:2px solid #81ceff}
+.dueScore{display:grid;grid-template-columns:1fr auto;align-items:center}
+.dueScore strong{font-size:2rem}.dueScore p{grid-column:1/-1;margin:7px 0 0}
+.dueSheet b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#73eeba}
+.dueSheet b small{margin-left:auto}.dueSheet .dueNo b{color:#ff9d9d}.dueSheet strong{display:block;margin-top:6px}
+@media(max-width:560px){.dueSheet>div{grid-template-columns:1fr;gap:8px}.dueSheet input:not([type=checkbox]){margin:0}.dueBar{padding-top:max(8px,env(safe-area-inset-top))}}
