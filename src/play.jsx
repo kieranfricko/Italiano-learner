@@ -1,7 +1,7 @@
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {Serpente} from './snake'
 import {TagMenu,Launcher} from './launcher'
-import {Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
 import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
 import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
 import {Combo,Reaction} from './extras'
@@ -10,7 +10,7 @@ import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Peek,Fuse} from './modes'
-export const icons={21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
+export const icons={22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">

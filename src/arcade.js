@@ -2,6 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 22:{description:'Serie A · 38 matches',xp:4},
  21:{description:'La difesa del borgo',xp:4,board:'Most waves cleared'},
  18:{description:'Find four Italian word groups'},
  19:{description:'Swipe to judge 30 translations',minimum:2,xp:2,board:'Most correct · fastest tie',help:'Swipe right for a match or left for a mismatch. You can also use the buttons or arrow keys.'},
