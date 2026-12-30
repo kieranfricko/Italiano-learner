@@ -77,8 +77,8 @@ function MasteryBreakdown({all}){
   <small>Share is the percentage of your vocabulary in each level. Percentages are rounded.</small>
  </section>
 }
-function Tiers({attempts}){
- const {level,xp}=account(attempts)
+function Tiers({attempts,carriedXP}){
+ const {level,xp}=account(attempts,carriedXP)
  const [end,more]=state(Math.max(100,level+10))
  const here=useRef()
  useEffect(()=>{requestAnimationFrame(()=>here.current?.scrollIntoView({block:'center'}))},[])
@@ -86,9 +86,9 @@ function Tiers({attempts}){
  <div className="tiers">{Array.from({length:end},(_,i)=><div key={i} ref={level===i+1?here:null} className={'row spread '+(level===i+1?'on':'')}><b>Level {i+1} {i+1===level?'· You':i+1<level?'✓':''}</b><span>{threshold(i+1).toLocaleString()} XP</span></div>)}</div>
  <button className="wide" onClick={()=>more(end+100)}>Next 100 levels</button></>
 }
-function Home({all,opts,daily,tags,attempts,records,played,start,open,go}){
+function Home({carriedXP,all,opts,daily,tags,attempts,records,played,start,open,go}){
  const [offset,O]=state(0),now=new Date(),hour=now.getHours()
- const {level,xp,base,next}=account(attempts)
+ const {level,xp,base,next}=account(attempts,carriedXP)
  function random(){
   const game=randomGame(all,played,{daily,tags})
   if(game?.setup)return open({game:game.setup})
@@ -116,7 +116,7 @@ function Home({all,opts,daily,tags,attempts,records,played,start,open,go}){
  <div className="row spread"><button aria-label="Previous month" onClick={()=>O(offset-1)}><ChevronLeft/></button>{mo.toLocaleDateString('en-US',{month:'long',year:'numeric'})}<button aria-label="Next month" disabled={!offset} onClick={()=>O(offset+1)}><ChevronRight/></button></div>
  <div className="calendar">{'SMTWTFS'.split('').map((c,i)=><small key={i}>{c}</small>)}{Array.from({length:mo.getDay()},(_,i)=><i key={i}/>)}{Array.from({length:new Date(mo.getFullYear(),mo.getMonth()+1,0).getDate()},(_,i)=>{const d=day(new Date(mo.getFullYear(),mo.getMonth(),i+1));return <span key={d} title={(days[d]||0)+' attempts'} className={(days[d]?'on ':'')+(d===day()?'today':'')}>{i+1}</span>})}</div></section></div></>
 }
-function Settings({opts,open,close,all,attempts,records,tags,list}){
+function Settings({archive,opts,open,close,all,attempts,records,tags,list}){
  const [goal,G]=state(opts.goal),[err,E]=state('')
  function download(name,data){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -127,6 +127,7 @@ function Settings({opts,open,close,all,attempts,records,tags,list}){
  <button className="wide" onClick={()=>open({manage:true})}>Manage tags</button>
  <button className="wide" onClick={()=>open({bulk:true})}>Import vocabulary</button>
  <button className="wide" onClick={()=>download('vocabulary',{tags,words:all.map(({id,it,en,tags,added,fav})=>({id,it,en,tags,added,fav}))})}>Export vocabulary</button>
+ {archive&&<button className="wide" onClick={()=>download('before-core-1000',archive)}>Export previous vocabulary · {archive.words.length}</button>}
  <button className="wide" onClick={()=>download('stats',{attempts,records,words:list.map(({id,it,en,pct})=>({id,it,en,pct}))})}>Export statistics</button>
  <button className="wide" onClick={()=>open({trash:true})}>Trash · {list.length-all.length}</button>
  <details><summary>Change PIN</summary><form onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);E(await store.login(f.get('old'),f.get('new'))||'PIN updated')}}>{['old','new'].map(k=><input type="password" key={k} name={k} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} required placeholder={k==='old'?'Current PIN':'New PIN'}/>)}<button>Update PIN</button>{err}</form></details>

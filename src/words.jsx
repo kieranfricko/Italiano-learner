@@ -25,6 +25,8 @@ export function Manage({tags}){
  return <><h2>Manage tags</h2>{a.map(([k,v])=><div className="row spread line" key={k}><b style={{color:v.color}}>{v.name}</b><button onClick={()=>{I(k);N(v.name);C(v.color)}}>Edit</button></div>)}
  {id&&<><input value={name} onChange={e=>N(e.target.value)}/><Color c={color} set={C}/><button disabled={!norm(name)||a.some(([k,v])=>k!==id&&norm(v.name)===norm(name))} onClick={()=>{add('tag',{id,name:name.trim(),color});I('')}}>Save tag</button> <button onClick={()=>{if(confirm('Remove this tag from all words?')){add('tag',{id,hidden:true});I('')}}}>Remove</button></>}</>
 }
+// Only suggest near matches. Preserve accents (si/sì, e/è) and never auto-merge.
+const matchKey=s=>norm(s).replace(/[.!?…]+$/u,'').trim().replace(/^(?:(?:il|la|lo|gli|i|le) |l')(?=.)/u,'')
 export function Editor({m,tags,all,close}){
  const w=all.find(x=>x.id===m.id)
  const [it,I]=state(w?.it||''),[en,E]=state(w?.en||''),[ids,S]=state(w?.tags||[]),[raw,R]=state(''),[error,B]=state(''),[dup,D]=state(null)
@@ -36,7 +38,10 @@ export function Editor({m,tags,all,close}){
  }
  function processRows(queue,changes){
  while(queue.length){
- const row=queue.shift(),old=[...changes,...all].find(x=>norm(x.it)===norm(row.it)&&x.id!==row.id)
+ const row=queue.shift(),others=[...changes,...all].filter(x=>x.id!==row.id)
+ const key=matchKey(row.it)
+ const old=others.find(x=>norm(x.it)===norm(row.it))||
+   ((!w||norm(w.it)!==norm(row.it))&&key&&others.find(x=>matchKey(x.it)===key))
  if(old)return D({old,row,queue,changes})
  changes.push(row)
  }
@@ -44,7 +49,7 @@ export function Editor({m,tags,all,close}){
  close()
  }
  if(dup){const {old,row,queue,changes}=dup
- return <><h2>Duplicate word</h2><p>{row.it} already means “{old.en}”. Incoming meaning · {row.en}</p>
+ return <><h2>{norm(old.it)===norm(row.it)?'Duplicate word':'Possible duplicate'}</h2><p>Saved · <b>{old.it}</b> — {old.en}</p><p>Incoming · <b>{row.it}</b> — {row.en}</p>
  <button className="wide" onClick={()=>processRows(queue,changes)}>Skip this entry</button>
  <button className="wide" onClick={()=>processRows(queue,[...changes,row])}>Keep both</button>
  {!w&&<button className="primary wide" onClick={()=>processRows(queue,[...changes.filter(x=>x.id!==old.id),{id:old.id,it:old.it,en:[...new Set([old.en,row.en].flatMap(x=>x.split(',').map(y=>y.trim())))].join(', '),tags:[...new Set([...old.tags,...row.tags])]}])}>Merge meanings & tags</button>}</>}

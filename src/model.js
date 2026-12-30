@@ -1,3 +1,5 @@
+import {coreSets} from './core1000.js'
+export const deckVersion='italy-core-1'
 export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966','#aaff47','#9db4ff']
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Campione','Leggenda']
 export const masteryStarts=[0,20,40,60,80,90,100]
@@ -72,11 +74,45 @@ export function measure(attempts){
  }
  return {pct,peak,legendAt,passedAt,trophyAt,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
 }
+// Build the same baseline on every device. Replay only current-deck vocabulary
+// changes, even if older cloud writes arrive after a new card was edited.
 export function derive(events){
+ const prior=events.filter(e=>e.deck!==deckVersion)
+ const archived=prior.some(e=>e.type==='words')?replay(prior):null
+ const current=events.filter(e=>e.deck===deckVersion)
+ const added=current.find(e=>e.type==='start'&&e.data?.coreLaunch)?.at??Date.now()
+ const seed=[],cards=[]
+ coreSets.forEach(([name,rows],index)=>{
+  const tag='core-tag-'+index
+  seed.push({type:'tag',data:{id:tag,name,color:palette[index%palette.length]}})
+  rows.forEach(([it,en],j)=>cards.push({id:'core-it-'+(index*25+j+1),it,en,tags:[tag]}))
+ })
+ seed.push({type:'words',data:cards,at:added})
+ for(const event of prior){
+  const {type,data:d}=event
+  if(type==='settings'||type==='reset'&&!d){seed.push(event);continue}
+  if(!d||type==='words'||type==='tag'||type==='reset')continue
+  if(type==='start'&&d.dailyKey)continue
+  if(type==='attempt'&&!d.football&&!d.td)continue
+  const data={...d}
+  delete data.dailyKey
+  if(d.calcio)data.calcio={...d.calcio,tags:[]}
+  if(d.gp)data.gp={...d.gp,tags:[]}
+  if(d.td)data.td={...d.td,tags:[],deck:[],history:[],feedback:null}
+  seed.push({...event,data})
+ }
+ const state=replay(seed.concat(current),true)
+ if(archived){
+  state.archive={tags:archived.tags,words:archived.all.map(({id,it,en,tags,added,fav})=>({id,it,en,tags,added,fav}))}
+  if(!current.some(e=>e.type==='reset'&&!e.data))state.carriedXP=account(archived.attempts).xp
+ }
+ return state
+}
+function replay(events,core=false){
  const saves=[null,null,null]
  let cup=null,defense=null
  const words={},tags={},daily={},lastPlay=new Map(),records=[],opts={goal:20,motion:true}
- defaultTags.forEach((name,j)=>{tags[name]={name,color:palette[j]}})
+ if(!core)defaultTags.forEach((name,j)=>{tags[name]={name,color:palette[j]}})
  // Recover saved edits to former built-ins, including attempts before their first edit.
  // A favorite, deletion or practice event by itself must never recreate a sample.
  for(const {type,data,at} of events)if(type==='words')for(const w of data){
@@ -161,8 +197,8 @@ export function eligible(words){
  return words.filter(w=>w.level!==7&&w.pct!==100)
 }
 export const threshold=level=>25*(level-1)*(level+2)
-export function account(attempts){
- const xp=attempts.reduce((sum,a)=>sum+earned(a),0)
+export function account(attempts,carriedXP=0){
+ const xp=attempts.reduce((sum,a)=>sum+earned(a),carriedXP)
  const level=Math.max(1,Math.floor((Math.sqrt(9+4*Math.max(0,xp)/25)-1)/2))
  return {xp,level,base:threshold(level),next:threshold(level+1)}
 }

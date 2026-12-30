@@ -1,4 +1,4 @@
-import {uid} from './model'
+import {uid,deckVersion} from './model'
 import {client,exchange,watch} from './cloud'
 export const shared=true
 // Keep original IndexedDB and PIN keys so GitHub Pages upgrades preserve progress.
@@ -20,7 +20,7 @@ function persist(){
 }
 function remember(value){auth=value;localStorage.setItem(prefix+'access',JSON.stringify(value));notify()}
 export function add(type,data){
- const op={type,data,id:uid(),at:Date.now()}
+ const op={type,data,deck:deckVersion,id:uid(),at:Date.now()}
  if(owner)pending.push(op);else log.push(op)
  persist();notify();sync()
 }
@@ -92,7 +92,11 @@ export function init(fn){
  open.onsuccess=()=>{db=open.result;const read=db.transaction('local').objectStore('local').get('v1')
  read.onsuccess=()=>{
  if(read.result)({log,pending,cursor,owner=''}=read.result)
- if(!owner&&!log.length&&!pending.length){log.push({type:'start',id:uid(),at:Date.now()});persist()}
+ if(!events().some(e=>e.deck===deckVersion&&e.data?.coreLaunch)){
+  const marker={type:'start',deck:deckVersion,id:uid(),at:Date.now(),data:{coreLaunch:true}}
+  ;(owner?pending:log).push(marker)
+  persist()
+ }
  auth=JSON.parse(localStorage.getItem(prefix+'access')||'null');ready=true;notify();sync()}}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?refresh=2',{updateViaCache:'none'}).catch(()=>{})
  const tick=()=>{notify();sync()}
