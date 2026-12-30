@@ -945,3 +945,13 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 .impDone .impPairs{text-align:left}
 .imp [role=status]{scroll-margin-bottom:24px}
 @media(max-width:560px){.impTopics{grid-template-columns:1fr}.impPairs div{padding:12px}.impMatch button{font-size:.9rem}}
+
+/* Two spacious columns, including reorder mode. */
+.site .launch{max-width:660px}
+.site .launch .game-slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.7svh,26px) 12px;margin:22px auto 0}
+.site .launch .game-slot{padding:7px 0;gap:11px;min-height:0}
+.site .launch .appicon{width:clamp(88px,28vw,136px);border-radius:24%}
+.site .launch .appname{font-size:clamp(.94rem,4.1vw,1.12rem);font-weight:700}
+.site .launch .game-slot:empty{visibility:hidden}
+.site .launch .editing .game-slot:empty{visibility:visible}
+@media (orientation:landscape) and (max-height:500px){.site .launch .appicon{width:86px}}

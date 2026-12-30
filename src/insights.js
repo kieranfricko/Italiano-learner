@@ -1,8 +1,8 @@
 import {totals} from './competition.js'
-import {day,earned,games} from './model.js'
+import {day,earned,games,visibleGame} from './model.js'
 import {rules,topFive,duration} from './arcade.js'
 
-export const activeGames=Object.keys(rules).map(Number)
+export const activeGames=Object.keys(rules).map(Number).filter(visibleGame)
 export const right=a=>a.reduce((n,x)=>n+Number(x.ok),0)
 export const net=a=>a.reduce((n,x)=>n+earned(x),0)
 export function streaks(attempts){
@@ -107,7 +107,7 @@ export function badgeSeries({attempts,records}){
   ['Final ten','Pass La Prova with different words',victories(13),[1,5,20,50,100],13],
   ['Hall of gold','Defend different Leggenda words',victories(14),[1,5,10,25,50],14]
  ]
- return data.map(([name,goal,value,targets,icon,unit='',low=false])=>({
+ return data.filter(row=>typeof row[4]!=='number'||visibleGame(row[4])).map(([name,goal,value,targets,icon,unit='',low=false])=>({
   name,goal,icon,value,unit,low,items:targets.map((target,j)=>({
    target,tier:metals[j],earned:value!=null&&(low?value<=target:value>=target)
   }))

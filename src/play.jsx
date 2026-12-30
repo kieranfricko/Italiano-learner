@@ -151,7 +151,11 @@ export function Game({config,exit,records,all,attempts,onRace}){
   baseline(new Set(awards({attempts,records})))
   const byId=new Map(eligible(all).map(w=>[w.id,w]))
   const next=p.map(w=>byId.get(w.id)).filter(Boolean)
-  if(next.length<rules[i2].minimum)return exit()
+  // Retrying misses may have just one target. Draw five distinct alternatives from unlocked words.
+  if(i2===4&&next.length<6){
+   const unlocked=[...byId.values()]
+   if(!next.length||next.some(w=>choices(4,w,next,unlocked).length!==6))return exit()
+  }else if(next.length<rules[i2].minimum)return exit()
   S(round(i2,next,i2===i&&rev))
  }
  useEffect(()=>{

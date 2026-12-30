@@ -2,7 +2,7 @@ import {useState,useMemo} from 'react'
 import {BookOpen,Target,Flame,Gamepad2,ChartNoAxesColumn,ArrowUpRight,ChevronDown,Brain,Check,LockKeyhole,Trophy,Medal,Languages,Tags} from 'lucide-react'
 import {Records} from './extras'
 import {TrophyRoom} from './trials'
-import {games,levels,colors,acc,signed,day} from './model'
+import {games,visibleGame,levels,colors,acc,signed,day} from './model'
 import {rules,topFive,display} from './arcade'
 import {Board,icons} from './play'
 import {badgeSeries,metrics,net,right,streaks} from './insights'
@@ -122,7 +122,7 @@ function Vocabulary({all,m,open}){
    </section>
   </div>
   <section className="card"><h2>Word performance</h2>
-   <div className="row"><select aria-label="Filter game" value={game} onChange={e=>G(e.target.value)}><option value="">All games</option>{games.filter(Boolean).map(g=><option key={g}>{g}</option>)}</select>
+   <div className="row"><select aria-label="Filter game" value={game} onChange={e=>G(e.target.value)}><option value="">All games</option>{games.filter((_,i)=>visibleGame(i)).map(g=><option key={g}>{g}</option>)}</select>
     <select aria-label="Sort stats" onChange={e=>S(e.target.value)}><option>Weakest</option><option>Most played</option><option>Italian</option></select></div>
    <div className="stat"><b>Word</b><b>Right</b><b>Wrong</b><b>Accuracy</b></div>
    {rows.map(({w,answers})=><button className="stat" key={w.id} onClick={()=>open({detail:true,id:w.id})}>{w.it}<b className="lime">{right(answers)}</b><span>{answers.length-right(answers)}</span><span>{acc(answers)}</span></button>)}

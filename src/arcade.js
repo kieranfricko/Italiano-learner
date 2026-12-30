@@ -2,7 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
- 23:{description:'Clear rows and columns',minimum:4,xp:4,board:'Highest score',reverse:true,help:'Drag pieces onto the grid. After every three pieces, translate one word to continue. One wrong answer or no room ends your run. Each square scores 1 point. Clearing lines together earns 10 × lines² extra.'},
+ 23:{description:'Clear rows and columns',minimum:6,xp:4,board:'Highest score',reverse:true,help:'Drag pieces onto the grid. After every three pieces, translate one word to continue. One wrong answer or no room ends your run. Each square scores 1 point. Clearing lines together earns 10 × lines² extra.'},
  22:{description:'Serie A · 38 matches',xp:4},
  21:{description:'La difesa del borgo',xp:4,board:'Most waves cleared'},
  18:{description:'Find four Italian word groups'},
@@ -13,14 +13,14 @@ export const rules={
  17:{description:'Daily word search',board:'Fastest solve'},
  13:{description:'Earn the last 10%'},
  14:{description:'Defend a Leggenda word'},
- 0:{description:'Beat the clock in 60 seconds',minimum:4,xp:4,board:'Highest score',reverse:true},
+ 0:{description:'Beat the clock in 60 seconds',minimum:6,xp:4,board:'Highest score',reverse:true},
  1:{description:'Race to match all 10 pairs',minimum:10,xp:1,board:'Fastest time'},
 
- 4:{description:'Clear up to 100 words. Misses return.',minimum:1,xp:4,reverse:true},
+ 4:{description:'Clear up to 100 words. Misses return.',minimum:6,xp:4,reverse:true},
  5:{description:'Type 10 correct translations',minimum:1,xp:8},
 
  8:{description:'Pick from six before the word lands',minimum:6,xp:4,board:'Most words cleared',reverse:true},
- 9:{description:'Race a 20-second fuse',minimum:4,xp:4,board:'Most defused',reverse:true,
+ 9:{description:'Race a 20-second fuse',minimum:6,xp:4,board:'Most defused',reverse:true,
     help:'Start with 20 seconds. Correct answers add 3 seconds. Misses cost 5 seconds. Every 10 correct answers, the bonus drops by half a second, down to 1 second.'},
  10:{description:'Remember eight hidden pairs',minimum:8,xp:4,board:'Fewest moves',
     help:'Flip one Italian card and one English card. Find all eight pairs in as few moves as possible.'},
@@ -71,12 +71,12 @@ export function choices(i,word,pool,all=pool){
   const available=distinctWords([{...word,level:-1},...others])
   const ids=new Set(available.map(w=>w.id))
   others=others.filter(w=>ids.has(w.id))
-  if(others.length<3){
+  if(others.length<5){
    const extra=shuffle(all.filter(w=>w.level!==7&&!ids.has(w.id)))
    for(const x of extra){
     if([word,...others].some(y=>clean(y.it)===clean(x.it)||meanings(y).some(m=>meanings(x).includes(m))))continue
     others.push(x)
-    if(others.length===3)break
+    if(others.length===5)break
    }
   }
  }
@@ -86,7 +86,7 @@ export function choices(i,word,pool,all=pool){
   const affinity=w=>w.tags.reduce((n,k)=>n+(counts.has(k)?1/counts.get(k):0),0)
   others.sort((a,b)=>affinity(b)-affinity(a))
  }
- return shuffle([word,...others.slice(0,i===4?3:rules[i].minimum-1)])
+ return shuffle([word,...others.slice(0,rules[i].minimum-1)])
 }
 export const duration=r=>r.ms??r.seconds*1000
 export function timer(ms){

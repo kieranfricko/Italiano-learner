@@ -1,8 +1,8 @@
 import {poolFor,keyFor} from './puzzles.js'
-import {day,earned,games,shuffle,uid,norm,eligible,newFirst} from './model.js'
+import {day,earned,games,visibleGame,shuffle,uid,norm,eligible,newFirst} from './model.js'
 import {distinctWords,isLetter,rules} from './arcade.js'
 
-export const arcade=[19,15,0,1,9,10,12,4,5,8]
+export const arcade=[19,15,0,1,9,10,12,4,5,8].filter(visibleGame)
 export function gamePool(i,words){
  words=eligible(words)
  const n=rules[i].minimum
@@ -12,7 +12,7 @@ export function gamePool(i,words){
  return words
 }
 export function randomGame(all,played,{daily={},tags={},today=day()}={}){
- const dailies=[16,17,18].filter(i=>!daily[keyFor(i,today)]?.done)
+ const dailies=[16,17,18].filter(visibleGame).filter(i=>!daily[keyFor(i,today)]?.done)
  for(const i of shuffle([...arcade,...dailies]).sort((a,b)=>Number(played(a))-Number(played(b)))){
   if(i>=16&&i<=18){
    const key=keyFor(i,today)

@@ -1,6 +1,6 @@
 import {useState,useRef,useEffect} from 'react'
 import {Check,Grip,CheckCircle2,Clock3} from 'lucide-react'
-import {games,readyAt} from './model'
+import {games,readyAt,visibleGame} from './model'
 import {add} from './store'
 import {keyFor} from './puzzles'
 
@@ -21,7 +21,8 @@ function slots(value){
  return value
 }
 export function Launcher({opts,open,icons,played,all,daily,today,cup,defense,season}){
- const list=slots(opts.slots)
+ const saved=slots(opts.slots)
+ const list=saved.filter(i=>i===null||visibleGame(i))
  const [edit,E]=useState(false),[from,F]=useState(null),[over,O]=useState(null)
  const pending=useRef(),ignore=useRef(0),root=useRef()
  function cancel(){
@@ -31,7 +32,8 @@ export function Launcher({opts,open,icons,played,all,daily,today,cup,defense,sea
   if(a!==b&&b!=null){
    const next=list.slice()
    ;[next[a],next[b]]=[next[b],next[a]]
-   add('settings',{slots:next})
+   let index=0
+   add('settings',{slots:saved.map(i=>i===null||visibleGame(i)?next[index++]:i)})
   }
   F(null)
  }

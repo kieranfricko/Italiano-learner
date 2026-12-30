@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Flame,Sun,Shuffle,Check,Target,Trophy,X} from 'lucide-react'
 import {totals,mission,randomGame} from './competition'
-import {games,date,day} from './model'
+import {games,visibleGame,date,day} from './model'
 export function Mission({all,records,attempts,played,start,open}){
  const {current}=totals(attempts,records)
  const [key,target,title]=mission(current.d)
@@ -15,14 +15,14 @@ export function Records({attempts,records}){
  const cups=records.filter(r=>r.game===games[20])
  return <section className="card best-days"><h2><Trophy/>Personal records</h2><small>All time · {missions} missions completed</small>
  <div className="best-row"><b>Record</b><span>Today</span><span>Best</span></div>
- {[['unique','Different words'],['correct','Correct answers'],['count','Games finished'],['xp','Net XP'],['promoted','Words promoted'],['combo','Longest combo'],['streak','Study streak'],['fast','Fastest correct swipe']].map(([k,label])=>{
+ {[['unique','Different words'],['correct','Correct answers'],['count','Games finished'],['xp','Net XP'],['promoted','Words promoted'],['combo','Longest combo'],['streak','Study streak'],['fast','Fastest correct swipe']].filter(([k])=>k!=='fast'||visibleGame(19)).map(([k,label])=>{
  const fast=k==='fast'
  const best=list.filter(r=>r[k]>0).sort((a,b)=>fast?a[k]-b[k]:b[k]-a[k])[0]
  const text=n=>n==null?'—':n+(fast?' ms':k==='streak'?' d':'')
  return <div key={k} className="best-row"><div>{label}<small>{best?date(new Date(best.d+'T12:00:00')):'Set your first record'}</small></div><span>{text(current[k])}</span><b className="lime">{text(best?.[k])}</b></div>
  })}
- <h3>Grand Prix career</h3>
- <div className="career">{[['Cups',cups.length],['Titles',cups.filter(c=>c.place===1).length],['Podiums',cups.filter(c=>c.place<=3).length],['Race wins',cups.reduce((n,c)=>n+c.wins,0)]].map(([k,v])=><div key={k}><b>{v}</b><small>{k}</small></div>)}</div>
+ {visibleGame(20)&&<><h3>Grand Prix career</h3>
+ <div className="career">{[['Cups',cups.length],['Titles',cups.filter(c=>c.place===1).length],['Podiums',cups.filter(c=>c.place<=3).length],['Race wins',cups.reduce((n,c)=>n+c.wins,0)]].map(([k,v])=><div key={k}><b>{v}</b><small>{k}</small></div>)}</div></>}
  </section>
 }
 export function Combo({value}){
