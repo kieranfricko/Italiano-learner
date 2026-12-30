@@ -1,5 +1,5 @@
 const name='italiano-sync-v1-'+self.registration.scope
-const shell=['./','./index.html','./app.js?v=103efebaad25','./app.css?v=103efebaad25','./icon.png','./costa.webp','./manifest.webmanifest','./favicon.svg']
+const shell=['./','./index.html','./app.js?v=e6a9812f564d','./app.css?v=e6a9812f564d','./icon.png','./costa.webp','./manifest.webmanifest','./favicon.svg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(shell.map(url=>new Request(url,{cache:'reload'})))
