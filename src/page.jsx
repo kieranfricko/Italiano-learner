@@ -1,3 +1,4 @@
+import {Impara,LearnButton} from './impara'
 'use client'
 import {useState as state,useEffect,useMemo,useRef} from 'react'
 import {House,Layers,Gamepad2,ChartNoAxesColumn,Delete,LockKeyhole,Shuffle,Target,Flame,Star,X,CloudCheck,RefreshCw,Settings2,CalendarDays,ChevronLeft,ChevronRight,Check,ShieldCheck} from 'lucide-react'
@@ -41,7 +42,7 @@ function Gate(){
  </div></div></div></main>
 }
 function masteryRange(index){
- if(index===0)return 'Not practiced yet'
+ if(index===0)return 'Complete Impara first'
  if(index===7)return '100%'
  const min=masteryStarts[index-1],next=masteryStarts[index]
  return next==null?min+'% – 100%':min+'% to under '+next+'%'
@@ -56,7 +57,7 @@ function MasteryBreakdown({all}){
   <h2 id="mastery-title">Vocabulary mastery</h2>
   <div className="mastery-summary">
    <div className="dial" style={{'--pct':mean+'%'}}><strong>{total?mean+'%':'—'}</strong></div>
-   <div><b>Average mastery</b><small>{total-groups[0].length} of {total} words practiced</small></div>
+   <div><b>Average mastery</b><small>{total-groups[0].length} of {total} words introduced</small></div>
   </div>
   <p>{total?'Tap a level to see its words and their scores.':'Add words to see how your vocabulary is distributed.'}</p>
   <div className="distribution columns"><span>Level &amp; score</span><span>Words</span><span>Share</span><span/></div>
@@ -86,14 +87,14 @@ function Tiers({attempts,carriedXP}){
  <div className="tiers">{Array.from({length:end},(_,i)=><div key={i} ref={level===i+1?here:null} className={'row spread '+(level===i+1?'on':'')}><b>Level {i+1} {i+1===level?'· You':i+1<level?'✓':''}</b><span>{threshold(i+1).toLocaleString()} XP</span></div>)}</div>
  <button className="wide" onClick={()=>more(end+100)}>Next 100 levels</button></>
 }
-function Home({carriedXP,all,opts,daily,tags,attempts,records,played,start,open,go}){
+function Home({learn,carriedXP,all,opts,daily,tags,attempts,records,played,start,open,go}){
  const [offset,O]=state(0),now=new Date(),hour=now.getHours()
  const {level,xp,base,next}=account(attempts,carriedXP)
  function random(){
-  const game=randomGame(all,played,{daily,tags})
+  const game=randomGame(all.filter(w=>w.learnedAt!=null),played,{daily,tags})
   if(game?.setup)return open({game:game.setup})
   if(game)start(game)
-  else open({bulk:true})
+  else all.length?learn():open({bulk:true})
  }
  const days={}
  for(const a of attempts){const k=day(a.at);days[k]=(days[k]||0)+1}
@@ -106,6 +107,7 @@ function Home({carriedXP,all,opts,daily,tags,attempts,records,played,start,open,
  <section className="hero"><h3><Target/>Daily progress</h3><h1>{today} <span>/ {opts.goal}</span></h1><p>Words practiced today</p><progress value={Math.min(today,opts.goal)} max={opts.goal}/><button className="primary" onClick={random}><Shuffle/>{all.length?"Random Game":"Add vocabulary"}</button></section>
  <button onClick={()=>open({tiers:true})} className="levelstrip" aria-label="Account levels"><div className="row spread"><strong>Level {level}</strong><b>{xp.toLocaleString()} XP</b></div>
  <progress aria-label="Level progress" max={next-base} value={Math.max(0,xp-base)}/><small>{(next-xp).toLocaleString()} XP to Level {level+1}</small></button>
+ <LearnButton all={all} learn={learn}/>
  <Mission {...{all,records,attempts,played,start,open}}/>
  <TrialCards all={all} open={open} home/>
  <div className="summary">{[['Words',all.length,1],['Accuracy',acc(attempts),3],['Day streak',streak,0]].map(([k,v,t])=><button key={k} onClick={()=>t?go(t):document.querySelector('#calendar').scrollIntoView({behavior:opts.motion?'smooth':'instant'})}><strong>{v}</strong>{k}</button>)}</div>
@@ -131,7 +133,7 @@ function Settings({archive,opts,open,close,all,attempts,records,tags,list}){
  <button className="wide" onClick={()=>download('stats',{attempts,records,words:list.map(({id,it,en,pct})=>({id,it,en,pct}))})}>Export statistics</button>
  <button className="wide" onClick={()=>open({trash:true})}>Trash · {list.length-all.length}</button>
  <details><summary>Change PIN</summary><form onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);E(await store.login(f.get('old'),f.get('new'))||'PIN updated')}}>{['old','new'].map(k=><input type="password" key={k} name={k} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} required placeholder={k==='old'?'Current PIN':'New PIN'}/>)}<button>Update PIN</button>{err}</form></details>
- <button className="wide bad" onClick={()=>{if(confirm('Reset all word histories, records, streaks, badges and trophies?')){store.add('reset',null);close()}}}>Reset all statistics</button>
+ <button className="wide bad" onClick={()=>{if(confirm('Reset Impara unlocks, word histories, records, streaks, badges and trophies?')){store.add('reset',null);close()}}}>Reset all statistics</button>
  <button className="wide" onClick={()=>{close();store.logout()}}><LockKeyhole/>Lock now</button></>
 }
 function Modal({m,close,children}){
@@ -169,12 +171,18 @@ export default function Page(){
   close();C(c);window.scrollTo(0,0)
  }
  if(!store.unlocked())return <Gate/>
- const props={...data,played,today,open,m,close,start,go,initialStatsTab}
+ const learn=()=>{close();C({learn:true});window.scrollTo(0,0)}
+ const learned=data.all.filter(w=>w.learnedAt!=null)
+ const props={...data,learn,played,today,open,m,close,start,go,initialStatsTab}
+ if(config?.learn)return <Impara {...props} exit={games=>{C(null);go(games?2:tab)}}/>
+ const available=new Set(learned.flatMap(w=>w.tags))
+ const gameProps={...props,all:learned,tags:Object.fromEntries(Object.entries(data.tags).filter(([id])=>available.has(id)))}
+ if(config)Object.assign(props,gameProps)
  if(config?.i===22)return <Calcio {...props} season={data.saves.find(s=>s?.id===config.saveId)} exit={()=>{C(null);go(2)}}/>
  if(config?.td)return <Borgo {...props} config={config} exit={()=>{C(null);go(2)}}/>
  return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
- <main className="site">{config?.gp?<Prix {...props} config={config} Game={Game} exit={()=>{C(null);go(2)}}/>:config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={data.all} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><Library {...props} played={played}/></>:<Stats {...props}/>}</div>}</main>
+ <main className="site">{config?.gp?<Prix {...props} config={config} Game={Game} exit={()=>{C(null);go(2)}}/>:config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={learned} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><LearnButton all={data.all} learn={learn}/><Library {...props} played={played}/></>:<Stats {...props}/>}</div>}</main>
  {!config&&<nav>{tabs.map((t,j)=>{const Icon=icons[j];return <button key={t} className={tab===j?'active':''} onClick={()=>go(j)}><Icon/>{t}</button>})}</nav>}
- {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.tiers?<Tiers {...props}/>:m.game===22?<CalcioSetup {...props}/>:m.mastery?<MasteryBreakdown all={data.all}/>:m.game===21?<BorgoSetup {...props}/>:m.game===20?<CupSetup {...props}/>:m.game===18?<LinksSetup {...props}/>:m.game===16||m.game===17?<DailySetup {...props}/>:m.game===13||m.game===14?<TrialSetup {...props}/>:m.game!==undefined?<Setup {...props}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
+ {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.game!==undefined&&!learned.length?<><h2>Learn your first words</h2><p>Finish a session in Impara to unlock vocabulary for games.</p><button className="primary wide" onClick={learn}>Open Impara</button></>:m.tiers?<Tiers {...props}/>:m.game===22?<CalcioSetup {...gameProps}/>:m.mastery?<MasteryBreakdown all={data.all}/>:m.game===21?<BorgoSetup {...gameProps}/>:m.game===20?<CupSetup {...gameProps}/>:m.game===18?<LinksSetup {...gameProps}/>:m.game===16||m.game===17?<DailySetup {...gameProps}/>:m.game===13||m.game===14?<TrialSetup {...gameProps}/>:m.game!==undefined?<Setup {...gameProps}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
  </div>
 }

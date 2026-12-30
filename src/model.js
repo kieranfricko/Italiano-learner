@@ -138,6 +138,10 @@ function replay(events,core=false){
   else season.live=f.live
  }
  if(type==='words')for(const w of d)if(words[w.id])Object.assign(words[w.id],w)
+ // One synced event commits the entire session. A partial lesson never enters the journal.
+ if(type==='start'&&Array.isArray(d?.impara))for(const id of d.impara){
+  if(words[id])words[id].learnedAt??=at
+ }
  if((type==='start'||type==='attempt'||type==='record')&&d?.game)
   lastPlay.set(d.game,Math.max(at,lastPlay.get(d.game)||0))
  if(d?.game===games[21]){
@@ -173,7 +177,7 @@ function replay(events,core=false){
   }
  }
  if(type==='record')records.push({...d,at})
- if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d)w.attempts=[];if(!d)records.length=0}
+ if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d){w.attempts=[];delete w.learnedAt};if(!d)records.length=0}
  }
  const byName=new Map()
  for(const [id,t] of Object.entries(tags))if(!t.hidden){
@@ -185,6 +189,19 @@ function replay(events,core=false){
  for(const w of list){
  w.tags=[...new Set(w.tags.map(k=>tags[k]?.merge||k))].filter(k=>tags[k]&&!tags[k].hidden)
  w.attempts.sort((a,b)=>b.at-a.at);Object.assign(w,measure(w.attempts))
+  if(core){
+   if(w.learnedAt==null)Object.assign(w,measure([]))
+   else if(!w.level)w.level=1
+  }
+ }
+ if(core){
+  // Rebuild unfinished puzzles and saved quiz hands that reference locked cards.
+  const unlocked=id=>words[id]?.learnedAt!=null&&!words[id].deleted
+  const playable=new Set(list.filter(w=>unlocked(w.id)).map(w=>w.it))
+  for(const [key,p] of Object.entries(daily)){
+   if(!p.done&&(p.i===16?!unlocked(p.word):p.i===17?p.targets.some(t=>!playable.has(t)):p.order.some(id=>!unlocked(id))))delete daily[key]
+  }
+  if(defense?.deck?.some(q=>!unlocked(q.word)))defense={...defense,deck:[],feedback:null}
  }
  return {saves,season:saves.find(x=>x&&x.weeks.length<38),defense,cup,list,tags,opts,daily,lastPlay,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
 }
@@ -194,7 +211,7 @@ export function pick(pool,n){
 }
 export const newFirst=(a,b)=>Number(b.level===0)-Number(a.level===0)
 export function eligible(words){
- return words.filter(w=>w.level!==7&&w.pct!==100)
+ return words.filter(w=>w.learnedAt!=null&&w.level!==7&&w.pct!==100)
 }
 export const threshold=level=>25*(level-1)*(level+2)
 export function account(attempts,carriedXP=0){

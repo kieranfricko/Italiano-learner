@@ -913,3 +913,35 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 @media(orientation:landscape) and (max-height:560px){
 .blGame{--size:75dvh}.blWrap{width:90vw}.blGrid{top:12dvh}.blWrap>strong{position:absolute;left:0;top:32%}.blRack{right:0;top:16%;width:18%;height:80%;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
 }
+
+/* Impara */
+.impLink{width:100%;border:1px solid #355b54;background:linear-gradient(115deg,#123b35,#122537);text-align:left;padding:16px 18px;gap:16px;margin:14px 0;color:#c4ff65}
+.impLink span{flex:1;font-size:1.23rem;font-weight:800}
+.impLink small{display:block;font-weight:500;margin-top:3px}
+.imp{margin:auto;max-width:720px;padding:calc(18px + env(safe-area-inset-top)) 16px 65px;overflow-wrap:anywhere}
+.imp input{margin:17px 0;font-size:16px}
+.impTopics,.impOptions,.impMatch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.impTopics button{display:block;text-align:left;min-width:0;border:1px solid #294261;background:#102137;padding:16px}
+.impTopics span{display:block;color:var(--accent);font-size:1rem;font-weight:750}
+.impTopics small,.impLabel{display:flex;justify-content:space-between;align-items:center}
+.impTopics b{color:#bcfb50}
+.impTopics progress{height:6px;margin:14px 0;display:block}
+.impTopics progress::-webkit-progress-value{background:var(--accent)}
+.impSteps{display:flex;justify-content:space-between;gap:5px;color:#a8bbcf;font-size:clamp(10px,2.7vw,14px);margin:6px 0 24px}
+.impSteps .now,.impPairs b,.impDone>svg,.impPrompt>b{color:var(--lime)}
+.impPairs,.impPrompt,.impRetry{border:1px solid #2b4461;border-radius:18px;background:#101f36;margin:15px 0}
+.impPairs div{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:15px}
+.impPairs div+div{border-top:1px solid #253a54}
+.impMatch>div{display:grid;grid-template-rows:repeat(5,1fr);gap:8px}
+.impMatch button,.impOptions button{font-size:1rem;min-height:58px;line-height:1.28;min-width:0;padding:12px 8px}
+.imp button.chosen{outline:2px solid #7bdfff;background:#204366;opacity:1}
+.imp button.solved,.imp button.right{background:#154e41;color:#acffd4;opacity:1}
+.imp button.wrong{background:#67293e;color:#ffd3df;opacity:1}
+.impPrompt,.impDone{text-align:center}
+.impPrompt,.impRetry{padding:17px}
+.impPrompt h2{font-size:clamp(1.45rem,5vw,2rem)}
+.imp form .primary{flex:1}
+.impDone>svg{display:block;margin:35px auto 18px}
+.impDone .impPairs{text-align:left}
+.imp [role=status]{scroll-margin-bottom:24px}
+@media(max-width:560px){.impTopics{grid-template-columns:1fr}.impPairs div{padding:12px}.impMatch button{font-size:.9rem}}
