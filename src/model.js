@@ -73,7 +73,8 @@ export function measure(attempts){
  return {pct,peak,legendAt,passedAt,trophyAt,level:attempts.length?masteryStarts.filter(v=>pct>=v).length:0}
 }
 export function derive(events){
- let season=null,cup=null,defense=null
+ const saves=[null,null,null]
+ let cup=null,defense=null
  const words={},tags={},daily={},lastPlay=new Map(),records=[],opts={goal:20,motion:true}
  defaultTags.forEach((name,j)=>{tags[name]={name,color:palette[j]}})
  // Recover saved edits to former built-ins, including attempts before their first edit.
@@ -82,8 +83,17 @@ export function derive(events){
   if(w.it&&w.en&&!words[w.id])words[w.id]={id:w.id,attempts:[],added:at,tags:[]}
  }
  for(const {type,data:d,at} of events){
- if(type==='start'&&d?.calcio)season={...d.calcio,weeks:[],live:null}
- if(type==='reset'&&!d)season=null
+ // Unslotted legacy matches retain vocabulary events but never populate new saves.
+ if(type==='reset'&&!d)saves.fill(null)
+ if(type==='start'&&d?.calcio){
+  const c=d.calcio
+  if([0,1,2].includes(c.slot)&&!saves[c.slot])saves[c.slot]={...c,weeks:[],live:null}
+ }
+ if(type==='start'&&d?.deleteSeason){
+  const slot=saves.findIndex(x=>x?.id===d.deleteSeason)
+  if(slot>=0)saves[slot]=null
+ }
+ const season=d?.football&&saves.find(x=>x?.id===d.football.id)
  if(d?.football&&season&&d.football.id===season.id){
   const f=d.football
   if(f.week!==season.weeks.length||f.live.n<(season.live?.n||0))continue
@@ -140,7 +150,7 @@ export function derive(events){
  w.tags=[...new Set(w.tags.map(k=>tags[k]?.merge||k))].filter(k=>tags[k]&&!tags[k].hidden)
  w.attempts.sort((a,b)=>b.at-a.at);Object.assign(w,measure(w.attempts))
  }
- return {season,defense,cup,list,tags,opts,daily,lastPlay,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
+ return {saves,season:saves.find(x=>x&&x.weeks.length<38),defense,cup,list,tags,opts,daily,lastPlay,records,all:list.filter(w=>!w.deleted),attempts:list.flatMap(w=>w.attempts).sort((a,b)=>b.at-a.at)}
 }
 export function pick(pool,n){
  const a=pool.map(w=>({w,k:-Math.log(Math.random())/([25,25,20,15,10,5,2,1][w.level])}))

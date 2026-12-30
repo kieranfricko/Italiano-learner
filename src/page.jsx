@@ -169,7 +169,7 @@ export default function Page(){
  }
  if(!store.unlocked())return <Gate/>
  const props={...data,played,today,open,m,close,start,go,initialStatsTab}
- if(config?.i===22)return <Calcio {...props} exit={()=>{C(null);go(2)}}/>
+ if(config?.i===22)return <Calcio {...props} season={data.saves.find(s=>s?.id===config.saveId)} exit={()=>{C(null);go(2)}}/>
  if(config?.td)return <Borgo {...props} config={config} exit={()=>{C(null);go(2)}}/>
  return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
  <main className="site">{config?.gp?<Prix {...props} config={config} Game={Game} exit={()=>{C(null);go(2)}}/>:config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={data.all} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><Library {...props} played={played}/></>:<Stats {...props}/>}</div>}</main>

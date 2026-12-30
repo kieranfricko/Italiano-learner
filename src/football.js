@@ -29,7 +29,7 @@ function choose(random,items,weight=()=>1){
 }
 const bound=(n,a,b)=>Math.min(b,Math.max(a,n))
 function role(p){
- return p.pos==='GK'?0:p.pos.startsWith('D')?1:p.pos.startsWith('F')?3:2
+ return p.pos==='GK'?0:/^D[CLR]$/.test(p.pos)?1:p.pos.startsWith('F')?3:2
 }
 function player(r,id,attack){
  const xi=teams[id].xi
@@ -39,11 +39,13 @@ function player(r,id,attack){
  return xi.indexOf(p)
 }
 // Italian, English, base seconds, difficulty, probability of beating keeper, frequency.
+// Starting XI indices for penalties and direct free kicks, in club order.
+export const takers=[[9,6],[6,8],[8,8],[10,6],[10,8],[10,5],[10,6],[9,9],[6,6],[5,5],[8,6],[10,9],[5,5],[10,9],[9,7],[9,9],[10,8],[9,5],[9,6],[10,5]]
 const shots=[
- ['Rigore','Penalty',6,0,.85,5],['Porta vuota','Open goal',5.5,0,.9,3],
- ['Uno contro uno','One-on-one',4,1,.54,13],['Colpo di testa','Header',3.8,1,.31,20],
- ['Tiro in area','Inside the box',3.5,1,.36,27],['Punizione','Free kick',3,2,.23,11],
- ['Tiro da lontano','Long shot',2.8,2,.16,18],['Rovesciata','Bicycle kick',2.2,3,.22,3]]
+ ['Rigore','Penalty',6,0,.95,7],['Porta vuota','Open goal',5.5,0,1,3],
+ ['Uno contro uno','One-on-one',4,1,.85,13],['Colpo di testa','Header',3.8,1,.65,18],
+ ['Tiro in area','Inside the box',3.5,1,.75,22],['Punizione','Free kick',3,2,.55,11],
+ ['Tiro da lontano','Long shot',2.8,2,.40,16],['Tocco facile','Tap-in',5,0,.98,7],['Rovesciata','Bicycle kick',2.2,3,.22,3]]
 const saves=[['Parata','Routine save',5,0,.25,60],['Uno contro uno','Stop a breakaway',3.2,2,.62,33],['Para il rigore','Save a penalty',2.7,3,.81,7]]
 const blocks=[['Intercetto','Intercept the pass',4.5,0,.25,29],['Contrasto','Win the tackle',4,1,.39,35],['Calcio d’angolo','Defend a corner',3.8,1,.42,25],['Salvataggio sulla linea','Goal-line clearance',3,2,.65,11]]
 export function plan(season){
@@ -58,17 +60,19 @@ export function plan(season){
   const n=h?Math.floor(count/2):Math.ceil(count/2)
   for(let j=0;j<n;j++){
    const time=Math.floor((j+.42+r()*.45)*(lengths[h]-1)/n)
-   const attack=r()<share,actor=player(r,me,attack),p=teams[me].xi[actor]
-   const shooter=attack?actor:player(r,opp,true)
-   const options=attack?shots:actor===0?saves:blocks
-   const [label,en,base,band,rate]=choose(r,options,x=>x[5])
-   const stat=attack?p.atk:p.defense
-   const secs=bound(base+.05*(stat-75)-.12*(teams[opp].power-75)+adjust,1.8,7.5)
-   const hard=teams[opp].power+Math.max(0,-adjust)*4
-   const difficulty=band===0?0:Math.min(3,band+Number(hard>=79&&r()<.52))
-   const side=attack?me:opp,other=attack?opp:me
-   const keeper=teams[other].xi[0].defense,finisher=teams[side].xi[shooter].atk
-   const chance=bound(rate+(finisher-keeper)*.006,.08,.96)
+   const attack=r()<share,side=attack?me:opp,other=attack?opp:me
+   let actor=player(r,me,attack)
+   const [label,en,base,band,rate]=choose(r,attack?shots:actor===0?saves:blocks,x=>x[5])
+   const setPiece=label==='Rigore'||label==='Para il rigore'?0:label==='Punizione'?1:-1
+   const shooter=setPiece>=0?takers[side][setPiece]:attack?actor:player(r,opp,true)
+   if(attack)actor=shooter
+   const p=teams[me].xi[actor],stat=.55*(attack?p.atk:p.defense)+.45*p.avg
+   const hard=teams[opp].power-adjust*5
+   const stress=(hard-75)*.16+(75-stat)*.065
+   const secs=bound(base+.07*(stat-75)-.12*(teams[opp].power-75)+adjust*1.6,1.8,7.5)
+   const difficulty=bound(Math.round(band+stress+(r()-.5)*1.6),adjust<=-.75?1:0,3)
+   const keeper=teams[other].xi[0].defense,finisher=teams[side].xi[shooter]
+   const chance=rate===1?1:bound(rate+((finisher.avg+finisher.atk)/2-keeper)*.005,.08,.99)
    events.push({h,time,attack,actor,shooter,side,label,en,secs,difficulty,hard,chance,roll:r()})
   }
  }
@@ -88,12 +92,14 @@ export function question(event,pool,used){
  const others=shuffle(pool.filter(w=>w.id!==word.id)).sort((a,b)=>d?+similar(b)-+similar(a):0)
  return {word,reverse,options:shuffle([word,...others.slice(0,1+2*d)])}
 }
-export const freshLive=()=>({n:0,h:0,time:0,goals:[],ids:[],xp:0,right:0,combo:0,peak:0,stops:[]})
+export const freshLive=()=>({n:0,h:0,time:0,goals:[],ids:[],xp:0,right:0,combo:0,peak:0,stops:[],plays:[]})
 export function resolve(live,e,ok,word,delta){
  const goal=e.attack===ok&&e.roll<e.chance
  const finish=goal?[...live.goals,[e.side,e.shooter,e.h]]:live.goals
+ const kind=goal?'goal':e.attack?(ok?'save':'miss'):ok&&e.actor!==0?'block':'save'
+ const plays=[...live.plays,{side:e.side,shooter:e.shooter,actor:e.actor,kind,ok,minute:e.h*45+Math.min(45,e.time)+(e.time>45?'+'+(e.time-45):'')}]
  const combo=ok?live.combo+1:0
- return {...live,n:live.n+1,time:e.time,goals:finish,ids:[...live.ids,word],xp:live.xp+delta,right:live.right+Number(ok),combo,peak:Math.max(live.peak,combo),
+ return {...live,plays,n:live.n+1,time:e.time,goals:finish,ids:[...live.ids,word],xp:live.xp+delta,right:live.right+Number(ok),combo,peak:Math.max(live.peak,combo),
  stops:e.attack?live.stops:[...live.stops,goal?-1:ok?e.actor:0]}
 }
 export const score=(pair,goals)=>pair.map(t=>goals.filter(g=>g[0]===t).length)
@@ -108,6 +114,20 @@ function award(r,pair,goals,me,stops){
  const best=candidates.sort((a,b)=>b.points-a.points)[0]
  return [best.id,best.i]
 }
+export function report(pair,plays){
+ const rows=pair.map(id=>({id,shots:0,target:0,saves:0,blocks:0,ratings:Array(11).fill(6)}))
+ for(const {side,shooter,actor,kind,ok} of plays){
+  const a=rows.find(x=>x.id===side),d=rows.find(x=>x.id!==side)
+  a.shots++
+  if(kind==='goal'||kind==='save')a.target++
+  if(kind==='goal'){a.ratings[shooter]++;d.ratings[actor]-=.5}
+  if(kind==='miss')a.ratings[shooter]-=.3
+  if(kind==='block'){d.blocks++;d.ratings[actor]+=.3}
+  if(kind==='save'){d.saves++;d.ratings[0]+=.5;if(!ok&&actor)d.ratings[actor]-=.2}
+ }
+ const ranked=rows.flatMap(x=>x.ratings.map((v,i)=>({id:x.id,i,v:+v.toFixed(1)}))).sort((a,b)=>b.v-a.v)
+ return {rows,ranked,mvp:[ranked[0].id,ranked[0].i]}
+}
 export function results(season,live){
  const week=season.weeks.length
  return schedule[week].map(pair=>{
@@ -118,6 +138,7 @@ export function results(season,live){
    const expected=bound(1.24+diff*.094+(k?-.18:.18)*teams[pair[0]].pressure/.45,.32,3.3)
    for(let j=0;j<10;j++)if(r()<expected/10)goals.push([id,player(r,id,true),r()<.46?0:1])
   })
+  if(mine)return {pair,goals,plays:live.plays,mvp:report(pair,live.plays).mvp}
   return {pair,goals,mvp:award(r,pair,goals,season.club,live.stops)}
  })
 }
