@@ -955,3 +955,22 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 .site .launch .game-slot:empty{visibility:hidden}
 .site .launch .editing .game-slot:empty{visibility:visible}
 @media (orientation:landscape) and (max-height:500px){.site .launch .appicon{width:86px}}
+.site .forty{margin:0 0 16px;padding:clamp(16px,4vw,26px);background:linear-gradient(115deg,#102f38,#101f37 75%);border-color:#25505a}
+.forty>.row:first-child b{color:#71efbf;font-size:.75rem;letter-spacing:.08em;gap:6px}
+.forty h2{font-size:2.1rem;margin:12px 0}
+.forty h2 span{font-size:1.15rem;color:var(--muted)}
+.fortytrack{display:grid;grid-template-columns:repeat(40,1fr);gap:3px}
+.fortytrack i{height:16px;border-radius:3px;background:linear-gradient(to right,#48e2aa var(--fill),#304761 var(--fill))}
+.fortytrack .now{outline:1px solid var(--lime);outline-offset:1px}
+.forty p{font-size:.91rem;line-height:1.45}
+.fortygoals{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+.fortygoals>div{background:#07142699;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fortygoals strong{margin-top:auto;font-size:1.2rem}
+.fortygoals progress{display:block;width:100%;height:7px;margin:0}
+.forty .wrap button{flex:auto;padding:12px 10px;font-size:.93rem}
+.forty .fortymore{width:100%;background:none;color:#b6d6ef;font-size:.84rem;padding:13px 0 0;text-align:left}
+.fortymore[aria-expanded=true] svg{transform:rotate(90deg)}
+.fortylist{margin-top:14px;max-height:45svh;overflow:auto}
+.fortylist>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #28405a;padding:10px 0;margin-top:6px}
+.fortylist small{display:block}
+.fortylist b{white-space:nowrap}

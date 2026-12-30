@@ -166,7 +166,7 @@ export function Game({config,exit,records,all,attempts,onRace}){
   },850)
   return ()=>clearTimeout(id)
  },[s.hurt,lives])
- if(s.end)return <Result {...{s,retry,exit,records}} earned={awards({attempts,records}).filter(t=>!initialAwards.has(t))}/>
+ if(s.end)return <Result focus={config.focus} {...{s,retry,exit,records}} earned={awards({attempts,records}).filter(t=>!initialAwards.has(t))}/>
  if(i===23)return <Blocchi key={roundId} {...{s,exit}} best={bestScore?.score||0} submit={(choice,points)=>grade(w,choice.id===w.id,rev?choice.it:choice.en,{score:points})} over={points=>finish({...s,score:points,reason:'No room left'})}/>
  return <div className={'game playing mode-'+i}>
   {s.hurt&&<div className="heartbreak" role="status"><span>💔</span><strong>{lives} {lives===1?'life':'lives'} left</strong></div>}
@@ -183,13 +183,13 @@ export function Game({config,exit,records,all,attempts,onRace}){
   {!config.gp&&bestScore&&<small className="target-score"><Trophy size={15}/> Personal best · {display(i,bestScore)}</small>}
  </div>
 }
-function Result({s,retry,exit,records,earned}){
+function Result({focus,s,retry,exit,records,earned}){
  const {i,score,pool,result,best,roundId,answer}=s
  const missed=[...new Set(answer.filter(a=>!a.ok&&!a.ignored).map(a=>a.w))]
  const changes=answer.filter(a=>a.before!==a.after)
  const personalBest=best?(lowerWins(i)?metric(i,result)<metric(i,best):score>best.score):score>0
  return <div className="game result">
-  <div className="result-actions"><button onClick={exit}><ArrowLeft/>Done</button><button className="primary" onClick={()=>retry(pool)}><RotateCcw/>Play again</button></div>
+  <div className="result-actions"><button onClick={exit}><ArrowLeft/>{focus?"Back to plan":"Done"}</button>{!focus&&<button className="primary" onClick={()=>retry(pool)}><RotateCcw/>Play again</button>}</div>
   <Trophy size={44} color="var(--lime)"/><h1>{personalBest?'New personal best!':'Round complete'}</h1>
   <p>{s.reason&&<strong>{s.reason} · </strong>}{games[i]} · {i===1?'10 pairs':result.seconds+' seconds'} · <b className={result.xp<0?'bad':'lime'}>{signed(result.xp)} XP</b></p>
   <div className="score-panel">{[[i===1?'Time':i===10?'Moves':i===12?'Streak':i===8?'Cleared':'Score',display(i,result)],['Best',display(i,personalBest||!best?result:best)],['Accuracy',acc(answer.filter(a=>!a.skipped))]].map(([k,v])=><section key={k}><small>{k}</small><h2>{v}</h2></section>)}</div>
@@ -233,7 +233,7 @@ function Match({s,grade}){
 
 function Question({w,i,s,grade,all}){
  const [chosen,C]=useState(null)
- const [options]=useState(()=>[0,3,4,8,9,12].includes(i)?choices(i,w,s.pool,all):[])
+ const [options]=useState(()=>[0,3,4,8,9,12].includes(i)?choices(i,w,s.pool,eligible(all)):[])
  const prompt=s.rev?w.en:w.it,solution=x=>s.rev?x.it:x.en
  const fb=s.feedback,done=!!fb
  if(i===12)return <Peek {...{prompt,solution,options,w,s,grade}}/>

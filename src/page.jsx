@@ -1,3 +1,4 @@
+import {Forty} from "./forty"
 import {Impara,LearnButton} from './impara'
 'use client'
 import {useState as state,useEffect,useMemo,useRef} from 'react'
@@ -87,7 +88,7 @@ function Tiers({attempts,carriedXP}){
  <div className="tiers">{Array.from({length:end},(_,i)=><div key={i} ref={level===i+1?here:null} className={'row spread '+(level===i+1?'on':'')}><b>Level {i+1} {i+1===level?'· You':i+1<level?'✓':''}</b><span>{threshold(i+1).toLocaleString()} XP</span></div>)}</div>
  <button className="wide" onClick={()=>more(end+100)}>Next 100 levels</button></>
 }
-function Home({learn,carriedXP,all,opts,daily,tags,attempts,records,played,start,open,go}){
+function Home({today:localDay,learn,carriedXP,all,opts,daily,tags,attempts,records,played,start,open,go}){
  const [offset,O]=state(0),now=new Date(),hour=now.getHours()
  const {level,xp,base,next}=account(attempts,carriedXP)
  function random(){
@@ -104,6 +105,7 @@ function Home({learn,carriedXP,all,opts,daily,tags,attempts,records,played,start
  if(!today)past.setDate(past.getDate()-1)
  while(days[day(past)]){streak++;past.setDate(past.getDate()-1)}
  return <><h1>{hour<13?'Buongiorno':hour<18?'Buon pomeriggio':'Buonasera'}, Kieran!</h1>
+ <Forty {...{all,opts,learn,start}} today={localDay}/>
  <section className="hero"><h3><Target/>Daily progress</h3><h1>{today} <span>/ {opts.goal}</span></h1><p>Words practiced today</p><progress value={Math.min(today,opts.goal)} max={opts.goal}/><button className="primary" onClick={random}><Shuffle/>{all.length?"Random Game":"Add vocabulary"}</button></section>
  <button onClick={()=>open({tiers:true})} className="levelstrip" aria-label="Account levels"><div className="row spread"><strong>Level {level}</strong><b>{xp.toLocaleString()} XP</b></div>
  <progress aria-label="Level progress" max={next-base} value={Math.max(0,xp-base)}/><small>{(next-xp).toLocaleString()} XP to Level {level+1}</small></button>
@@ -181,7 +183,7 @@ export default function Page(){
  if(config?.i===22)return <Calcio {...props} season={data.saves.find(s=>s?.id===config.saveId)} exit={()=>{C(null);go(2)}}/>
  if(config?.td)return <Borgo {...props} config={config} exit={()=>{C(null);go(2)}}/>
  return <div className={data.opts.motion?'':'still'}><header><div><Logo/><div className="row"><button className="cloudStatus" onClick={()=>open({settings:true})}>{store.status==='On device'?'Set up sync':store.status}</button><button aria-label="Settings" className="avatar" onClick={()=>open({settings:true})}>KF</button></div></div></header>
- <main className="site">{config?.gp?<Prix {...props} config={config} Game={Game} exit={()=>{C(null);go(2)}}/>:config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={learned} config={config} exit={()=>{C(null);go(2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><LearnButton all={data.all} learn={learn}/><Library {...props} played={played}/></>:<Stats {...props}/>}</div>}</main>
+ <main className="site">{config?.gp?<Prix {...props} config={config} Game={Game} exit={()=>{C(null);go(2)}}/>:config?.dailyKey?<DailyGame {...props} config={config} exit={()=>{C(null);go(2)}}/>:config?.trial?<Challenge {...props} config={config} exit={room=>{C(null);go(room?3:2,room?4:0)}}/>:config?<Game attempts={data.attempts} all={learned} config={config} exit={()=>{C(null);go(config.focus?0:2)}} records={data.records}/>:<div key={tab} className="enter">{tab===0?<Home {...props}/>:tab===1?<Words {...props}/>:tab===2?<><LearnButton all={data.all} learn={learn}/><Library {...props} played={played}/></>:<Stats {...props}/>}</div>}</main>
  {!config&&<nav>{tabs.map((t,j)=>{const Icon=icons[j];return <button key={t} className={tab===j?'active':''} onClick={()=>go(j)}><Icon/>{t}</button>})}</nav>}
  {m&&<Modal key={Object.keys(m)[0]} {...{m,close}}>{m.game!==undefined&&!learned.length?<><h2>Learn your first words</h2><p>Finish a session in Impara to unlock vocabulary for games.</p><button className="primary wide" onClick={learn}>Open Impara</button></>:m.tiers?<Tiers {...props}/>:m.game===22?<CalcioSetup {...gameProps}/>:m.mastery?<MasteryBreakdown all={data.all}/>:m.game===21?<BorgoSetup {...gameProps}/>:m.game===20?<CupSetup {...gameProps}/>:m.game===18?<LinksSetup {...gameProps}/>:m.game===16||m.game===17?<DailySetup {...gameProps}/>:m.game===13||m.game===14?<TrialSetup {...gameProps}/>:m.game!==undefined?<Setup {...gameProps}/>:m.settings?<Settings {...props}/>:m.manage?<Manage {...props}/>:m.trash?<><h2>Trash</h2><p>Deleted words are recoverable for 30 days.</p>{data.list.filter(w=>w.deleted).map(w=><div className="row spread line" key={w.id}>{w.it}<button onClick={()=>store.add('words',[{id:w.id,deleted:null}])}>Restore</button></div>)}</>:m.detail?<Detail {...props}/>:<Editor {...props}/>}</Modal>}
  </div>
