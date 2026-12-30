@@ -882,3 +882,34 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 .fcbox .row{padding:5px}
 @media(max-height:700px){.fcfield:not(.vertical){height:18svh}.fcwait{margin:12px 0}}
 @media(orientation:landscape) and (max-height:500px){.fcfield:not(.vertical){height:38svh}}
+
+/* Blocchi */
+.blGame{position:fixed;inset:0;z-index:8;background:linear-gradient(#354e90,#405896 49%,#374f90);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none;display:grid;justify-items:center;--size:min(90vw,56dvh,540px);padding-top:env(safe-area-inset-top)}
+.blWrap{width:var(--size);height:100%;position:relative;display:flex;flex-direction:column;align-items:center}
+.blWrap header{background:none;border:none;width:100%;display:flex;justify-content:space-between;align-items:center;padding-top:1.2dvh}
+.blWrap header b{display:flex;align-items:center;gap:6px;font-size:clamp(19px,2.8dvh,26px);color:#ffcb49;text-shadow:0 2px 2px #40241c}
+.blWrap header svg{filter:drop-shadow(0 2px 1px #10244c)}
+.blWrap button{background:none;box-shadow:none;border:none;padding:0;transition:none;transform:none;min-height:0}
+.blWrap header button{color:#c1e8ff;width:44px;height:44px;margin-right:-7px}
+.blWrap>strong{font-size:clamp(34px,6.5dvh,70px);line-height:1.04;text-shadow:0 3px 2px #15295d;font-weight:800;letter-spacing:-.025em}
+.blGrid{position:absolute;top:min(25dvh,calc(50% - var(--size)*.5));width:100%;aspect-ratio:1;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);background:#202d50;box-shadow:0 -2px 3px #14254e,0 3px 2px #7595ea,0 0 0 3px #293e77;border-radius:4px}
+.blGrid>div{box-shadow:inset 0 0 0 1px #15234265;position:relative}
+.blTile{display:block;width:100%;height:100%;background:conic-gradient(from 45deg,#0002 0 25%,#0004 0 50%,#fff2 0 75%,#fff7 0) var(--gem);border:1px solid #10152c66;border-radius:2px;box-shadow:inset 0 1px 1px #fff4,0 1px 1px #10152c66}
+.blTile:after{content:'';display:block;margin:14%;width:72%;height:72%;background:linear-gradient(#fff1,#0001),var(--gem);box-shadow:0 0 2px #0002}
+.blTile.c1{--gem:#efb627}.blTile.c2{--gem:#395eef}.blTile.c3{--gem:#24bb3f}.blTile.c4{--gem:#db393e}.blTile.c5{--gem:#9951cb}.blTile.c6{--gem:#ed7321}.blTile.c7{--gem:#23c2ef}
+.blRack{position:absolute;top:calc(min(25dvh,50% - var(--size)*.5) + var(--size) + 2dvh);width:100%;display:grid;grid-template-columns:repeat(3,1fr);height:calc(var(--size)*.32)}
+.blRack button{display:grid;place-items:center;cursor:grab;touch-action:none;min-width:0;font-size:calc(var(--size)*.056)}
+.blShape{position:relative;pointer-events:none;filter:drop-shadow(1px 3px 1px #14254e80)}
+.blShape i{position:absolute;width:1em;height:1em}
+.blHint{opacity:.46}
+.blPop{animation:blFade .35s forwards}
+@keyframes blFade{40%{filter:brightness(2.4)}100%{opacity:0;transform:scale(.15)}}
+.blBonus{position:absolute;top:40%;width:100%;text-align:center;color:#ffe158;font-size:40px;text-shadow:0 2px 5px #061333;animation:blPoints .35s both}
+@keyframes blPoints{to{transform:translateY(-28px)}}
+.blVeil{position:fixed;inset:0;display:grid;place-items:center;background:#091634ac;z-index:6;touch-action:pan-y;overflow:auto;padding:14px}
+.blVeil section{width:min(100%,420px);padding:22px;background:#142548;border:1px solid #7093d1;border-radius:22px;text-align:center;overflow-wrap:anywhere}
+.blVeil section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.blVeil section>div button{background:#304e87;min-height:62px;padding:10px;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:560px){
+.blGame{--size:75dvh}.blWrap{width:90vw}.blGrid{top:12dvh}.blWrap>strong{position:absolute;left:0;top:32%}.blRack{right:0;top:16%;width:18%;height:80%;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+}

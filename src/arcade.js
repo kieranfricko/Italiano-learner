@@ -2,6 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 23:{description:'Clear rows and columns',minimum:4,xp:4,board:'Highest score',reverse:true,help:'Drag pieces onto the grid. After every three pieces, translate one word to continue. One wrong answer or no room ends your run. Each square scores 1 point. Clearing lines together earns 10 × lines² extra.'},
  22:{description:'Serie A · 38 matches',xp:4},
  21:{description:'La difesa del borgo',xp:4,board:'Most waves cleared'},
  18:{description:'Find four Italian word groups'},

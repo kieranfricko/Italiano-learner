@@ -1,7 +1,8 @@
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {Serpente} from './snake'
 import {TagMenu,Launcher} from './launcher'
-import {Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {Blocchi} from './blocchi'
+import {Blocks,Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
 import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
 import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,bonus,lowerWins} from './arcade'
 import {Combo,Reaction} from './extras'
@@ -10,7 +11,7 @@ import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Peek,Fuse} from './modes'
-export const icons={22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
+export const icons={23:Blocks,22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">
@@ -108,6 +109,7 @@ export function Game({config,exit,records,all,attempts,onRace}){
   if(!ignored)add('attempt',a)
   const entry={...a,before,after,w:word,ignored,skipped,given,typo:ok&&i===5&&clean(given)!==clean(word.it)}
   const next={...s,combo,peak:Math.max(s.peak||0,combo),xp:s.xp+delta,score:score+Number(ok),answer:[...answer,entry],lives:lives-Number(!config.gp&&!ok&&[8,15].includes(i)),...extra}
+  if(i===23&&!ok)return finish({...next,reason:'Wrong answer'},at)
   if(i===9){
    next.deadline+=ok?bonus(score)*1000:-5000
    if(next.deadline<=at)return finish(next,at)
@@ -129,7 +131,7 @@ export function Game({config,exit,records,all,attempts,onRace}){
   if(config.gp&&answer.length>=10||i===19&&answer.length>=30)return finish(s)
   if(!config.gp&&!s.feedback.ok&&i===4)rest.push(w)
   if((i===5)&&score>=10)return finish(s)
-  if(!rest.length&&(config.gp||[0,5,8,9,12,19].includes(i)))rest=refill()
+  if(!rest.length&&(config.gp||[0,5,8,9,12,19,23].includes(i)))rest=refill()
   if(!rest.length||!lives)return finish(s)
   S({...s,deck:rest,feedback:null,asked:Date.now()})
  }
@@ -161,6 +163,7 @@ export function Game({config,exit,records,all,attempts,onRace}){
   return ()=>clearTimeout(id)
  },[s.hurt,lives])
  if(s.end)return <Result {...{s,retry,exit,records}} earned={awards({attempts,records}).filter(t=>!initialAwards.has(t))}/>
+ if(i===23)return <Blocchi key={roundId} {...{s,exit}} best={bestScore?.score||0} submit={(choice,points)=>grade(w,choice.id===w.id,rev?choice.it:choice.en,{score:points})} over={points=>finish({...s,score:points,reason:'No room left'})}/>
  return <div className={'game playing mode-'+i}>
   {s.hurt&&<div className="heartbreak" role="status"><span>💔</span><strong>{lives} {lives===1?'life':'lives'} left</strong></div>}
   <div className="game-top"><Combo value={s.combo}/>
@@ -184,7 +187,7 @@ function Result({s,retry,exit,records,earned}){
  return <div className="game result">
   <div className="result-actions"><button onClick={exit}><ArrowLeft/>Done</button><button className="primary" onClick={()=>retry(pool)}><RotateCcw/>Play again</button></div>
   <Trophy size={44} color="var(--lime)"/><h1>{personalBest?'New personal best!':'Round complete'}</h1>
-  <p>{games[i]} · {i===1?'10 pairs':result.seconds+' seconds'} · <b className={result.xp<0?'bad':'lime'}>{signed(result.xp)} XP</b></p>
+  <p>{s.reason&&<strong>{s.reason} · </strong>}{games[i]} · {i===1?'10 pairs':result.seconds+' seconds'} · <b className={result.xp<0?'bad':'lime'}>{signed(result.xp)} XP</b></p>
   <div className="score-panel">{[[i===1?'Time':i===10?'Moves':i===12?'Streak':i===8?'Cleared':'Score',display(i,result)],['Best',display(i,personalBest||!best?result:best)],['Accuracy',acc(answer.filter(a=>!a.skipped))]].map(([k,v])=><section key={k}><small>{k}</small><h2>{v}</h2></section>)}</div>
   {i===19&&score>0&&<p>Average correct reaction · {Math.round(answer.filter(a=>a.ok).reduce((n,a)=>n+a.reaction,0)/score)} ms</p>}
   {earned.length>0&&<div className="new-medals" role="status"><strong><Trophy size={19}/> {earned.length===1?'Badge unlocked':'Badges unlocked'}</strong>{earned.map(name=><span key={name}>{name}</span>)}</div>}
