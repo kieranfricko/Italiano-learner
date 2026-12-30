@@ -2,6 +2,7 @@ import {norm,shuffle,games} from './model.js'
 
 // Keep game IDs stable for existing shortcuts and stored scores.
 export const rules={
+ 25:{description:'Three recalls per word',minimum:1,board:'Most words conquered',help:'Drill up to ten of your most missed words. Type the exact Italian, including accents. Miss or skip to copy the answer and reset just that word. It returns after 3, 7 and 15 prompts, sooner if the rotation is small.'},
  24:{description:'Endless Italian typing',minimum:1,xp:8,board:'Longest correct streak',help:'Type the Italian translation and press Enter. Your 25 lowest-mastery words rotate as you improve. Misses and skips come back after a few prompts. End whenever you like.'},
  23:{description:'Clear rows and columns',minimum:6,xp:4,board:'Highest score',reverse:true,help:'Drag pieces onto the grid. After every three pieces, translate one word to continue. One wrong answer or no room ends your run. Each square scores 1 point. Clearing lines together earns 10 × lines² extra.'},
  22:{description:'Serie A · 38 matches',xp:4},
@@ -96,7 +97,7 @@ export function timer(ms){
 }
 export const lowerWins=i=>i===1||i===17||i===10
 export const metric=(i,r)=>i===1||i===17?duration(r):i===10?r.count:r.score
-export const display=(i,r)=>i===21?r.score+(r.score===1?' wave':' waves'):i===20?r.score+' pts':i===19?r.score+'/30 · '+timer(r.ms):i===18?r.score+'/4':i===16?(r.win?r.moves.length+' / 6':'Unsolved'):i===1||i===17?timer(duration(r)):i===10?r.count+' moves':
+export const display=(i,r)=>i===25?r.score+(r.score===1?' word':' words'):i===21?r.score+(r.score===1?' wave':' waves'):i===20?r.score+' pts':i===19?r.score+'/30 · '+timer(r.ms):i===18?r.score+'/4':i===16?(r.win?r.moves.length+' / 6':'Unsolved'):i===1||i===17?timer(duration(r)):i===10?r.count+' moves':
  (i===8||i===12)?r.score+(r.score===1?' word':' words'):String(r.score)
 export function topFive(records,i){
  const value=r=>metric(i,r)*(lowerWins(i)?1:-1)
@@ -105,7 +106,7 @@ export function topFive(records,i){
 }
 export const bonus=score=>Math.max(1,3-Math.floor(score/10)*.5)
 export const peekTime=score=>Math.max(550,2000-200*Math.floor(score/5))
-export const xpChange=(i,ok)=>ok?rules[i].xp:(i===5||i===10||i===24)?0:-rules[i].xp/2
+export const xpChange=(i,ok)=>ok?rules[i].xp:(i===5||i===10||i===24||i===25)?0:-rules[i].xp/2
 
 // Re-rank after each answer. A miss has a short cooldown, even on very small decks.
 export function weakest(pool,seen,again,turn){

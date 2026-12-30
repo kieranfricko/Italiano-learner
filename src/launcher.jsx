@@ -10,14 +10,15 @@ export function TagMenu({tags,selected,set,words}){
  {Object.entries(tags).filter(([id,t])=>!t.hidden&&(!words||words.some(w=>w.tags.includes(id)))).map(([id,t])=>
  <label key={id} className="check"><input type="checkbox" checked={selected.includes(id)} onChange={()=>set(selected.includes(id)?selected.filter(k=>k!==id):[...selected,id])}/><i style={{background:t.color}}/>{t.name}</label>)}</details>
 }
-const initial=[16,17,18,20,24,0,1,10,5,15,8,9,12,19,4,13,14,21,22,23,null]
-const hues={24:346,23:223,22:146,16:152,17:265,18:38,20:350,0:47,1:197,10:297,5:235,15:129,8:214,9:8,12:176,19:327,4:23,13:44,14:258,21:163}
+const initial=[16,17,18,20,24,25,0,1,10,5,15,8,9,12,19,4,13,14,21,22,23,null]
+const hues={25:266,24:346,23:223,22:146,16:152,17:265,18:38,20:350,0:47,1:197,10:297,5:235,15:129,8:214,9:8,12:176,19:327,4:23,13:44,14:258,21:163}
 function slots(value){
  if(Array.isArray(value)&&!value.includes(22)&&value.includes(null)){
   value=value.slice();value[value.indexOf(null)]=22
  }
  if(Array.isArray(value)&&!value.includes(23)&&value.includes(null)){value=value.slice();value[value.indexOf(null)]=23}
- if(Array.isArray(value)&&!value.includes(24)&&value.length===initial.length-1)value=[...value,24]
+ if(Array.isArray(value)&&!value.includes(24)&&value.length===initial.length-2)value=[...value,24]
+ if(Array.isArray(value)&&!value.includes(25)&&value.length===initial.length-1)value=[...value,25]
  if(!Array.isArray(value)||value.length!==initial.length||!initial.every(i=>value.includes(i))||value.filter(x=>x===null).length!==1)return initial
  return value
 }

@@ -1009,3 +1009,16 @@ button.levelstrip{width:100%;display:block;text-align:left;margin:14px 0}
 .ossfeedback{display:grid;gap:3px;margin:14px 0;padding:10px 8px;background:#101e33;border-radius:15px}
 .ossfeedback strong{font-size:1.1rem}
 @media(max-width:560px){.oss .prompt{padding:16px 8px}.oss .ossline{margin:0;min-height:32px}.ossfeedback{margin:8px 0;padding:7px}.oss form button{padding:11px 18px}}
+.nightmare .prompt{background:radial-gradient(ellipse at top right,#533286,transparent 85%),#191d40}
+.nightmare .prompt small{color:#dcc6ff}
+.nightmare .copyStep{background:linear-gradient(115deg,#482238,#312243)}
+.nightmare .copyStep h1{color:#ffd8be;margin-bottom:7px}
+.nightmare .copyStep b{font-size:.9rem}
+.nightmare form input:not([type=checkbox]):focus{outline-color:#c69aff}
+.nightSlots{display:flex;gap:5px;margin:7px 0 14px;justify-content:center}
+.nightSlots span{display:flex;flex-direction:column-reverse;gap:3px;flex:1;max-width:56px;padding:5px;background:#161f39;border-radius:7px}
+.nightSlots span.current{outline:2px solid #c49aff;background:#492d70}
+.nightSlots i{height:4px;border-radius:3px;background:#435475}
+.nightSlots .current i{background:#8463a9}
+.nightSlots i.lit{background:var(--lime)}
+@media(max-width:560px){.nightSlots{margin:4px 1px 10px}.nightSlots span{padding:4px}.nightmare .prompt{padding:12px 6px}.nightmare .prompt h1{margin-top:6px}}

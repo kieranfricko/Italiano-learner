@@ -5,7 +5,7 @@ export const palette=['#6bdefa','#ffad70','#c2a0ff','#50e4aa','#ff859c','#f3d966
 export const levels=['Nuovo','Principiante','Apprendista','Studente','Esperto','Maestro','Campione','Leggenda']
 export const masteryStarts=[0,20,40,60,80,90,100]
 export const colors=['#adbed7','#ff7585','#ffad70','#f3d966','#50e4aa','#7dbaff','#c2a0ff','#ffda78']
-export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory',null,'Quick Peek','La Prova','La Difesa','Serpente','Parola del Giorno','Cerca','Connections','Reaction Time','Grand Prix','La difesa del borgo','Calcio','Blocchi','Ossessione']
+export const games=['Blitz','Match',null,'Survival','Gauntlet','Spell it','Scramble',null,'Falling words','Bomb Squad','Memory',null,'Quick Peek','La Prova','La Difesa','Serpente','Parola del Giorno','Cerca','Connections','Reaction Time','Grand Prix','La difesa del borgo','Calcio','Blocchi','Ossessione','Incubo']
 // Visibility only. Keep stable game IDs, histories and saved runs.
 const hiddenGames=new Set([22])
 export const visibleGame=i=>!!games[i]&&!hiddenGames.has(i)
@@ -170,6 +170,12 @@ function replay(events,core=false){
    w.attempts.push({...row,at,delta:0,direction:'en-it',game:'Impara Due',review:d.review,step:d.step,roundId:d.review})
   }
  }
+ // Misses are private study signals, never scored attempts.
+ if(type==='attempt'&&d.spellingMiss){
+  const w=words[d.spellingMiss]
+  if(w?.learnedAt!=null)w.spellingMisses=(w.spellingMisses||0)+1
+  continue
+ }
  if(type==='attempt'&&words[d.word]){
   // One journal entry commits all three checks for a word together.
   if(d.checks) d.checks.forEach((check,k)=>words[d.word].attempts.push({
@@ -194,7 +200,7 @@ function replay(events,core=false){
   }
  }
  if(type==='record')records.push({...d,at})
- if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d){w.attempts=[];delete w.learnedAt;delete w.lesson};if(!d)records.length=0}
+ if(type==='reset'){for(const w of Object.values(words))if(!d||w.id===d){w.attempts=[];delete w.spellingMisses;delete w.learnedAt;delete w.lesson};if(!d)records.length=0}
  }
  const byName=new Map()
  for(const [id,t] of Object.entries(tags))if(!t.hidden){

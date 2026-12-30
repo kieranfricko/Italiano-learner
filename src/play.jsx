@@ -1,8 +1,9 @@
+import {Incubo} from './incubo'
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {Serpente} from './snake'
 import {TagMenu,Launcher} from './launcher'
 import {Blocchi} from './blocchi'
-import {Infinity as LoopIcon,Blocks,Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
+import {Ghost,Infinity as LoopIcon,Blocks,Goal,Castle,Flag,Waypoints,TimerReset,Apple,Search,LetterText,Crown,Shield,X,Bomb,CarFront,Eye,Brain,Play,Trophy,Heart,Timer,Check,Zap,Copy,LifeBuoy,Keyboard,Shuffle,CloudRain,RotateCcw,ArrowLeft,Minus} from 'lucide-react'
 import {levels,regularDelta,measure,games,acc,date,pick,shuffle,eligible,uid,signed} from './model'
 import {rules,blitzMs,dropMs,clean,checkTyped,isLetter,distinctWords,choices,timer,display,metric,topFive,xpChange,weakest,bonus,lowerWins} from './arcade'
 import {Combo,Reaction} from './extras'
@@ -11,7 +12,7 @@ import {add} from './store'
 import {awards} from './insights'
 
 import {Memory,Peek,Fuse} from './modes'
-export const icons={24:LoopIcon,23:Blocks,22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
+export const icons={25:Ghost,24:LoopIcon,23:Blocks,22:Goal,21:Castle,0:Zap,1:Copy,3:LifeBuoy,4:Trophy,5:Keyboard,6:Shuffle,8:CloudRain,9:Bomb,10:Brain,12:Eye,13:Crown,14:Shield,15:Apple,16:LetterText,17:Search,18:Waypoints,19:TimerReset,20:Flag}
 export function Board({i,records,current}){
  const rows=topFive(records,i)
  return <section className="board">
@@ -31,15 +32,15 @@ export function Setup({m,all,tags,start,records}){
  let pool=eligible(all).filter(w=>(!fav||w.fav)&&(!weak||w.attempts.length&&w.pct<60)&&(!selected.length||w.tags.some(t=>selected.includes(t))))
  if(i===15)pool=pool.filter(w=>/^[a-zàèéìòù]{1,12}$/i.test(w.it))
  if(n>1)pool=distinctWords(pool)
- if(i===5||i===24)pool=pool.filter(w=>[...w.it].some(isLetter))
+ if(i===5||i===24||i===25)pool=pool.filter(w=>[...w.it].some(isLetter))
  const valid=pool
  return <><h2>{games[i]}</h2>
  <button disabled={valid.length<n} className="primary wide" onClick={()=>start({i,pool:valid,rev})}><Play/>Play game</button>
- <p>{description} · <b className="lime">+{xp} XP per {[1,10].includes(i)?'pair':'correct answer'}</b>
- {i===10&&<> · No XP loss for misses</>}{i!==10&&i!==5&&i!==24&&<> · <b className="bad">−{xp/2} for a miss</b></>}</p>
+ <p>{i===25?<><b className="lime">+4 / +6 / +10 XP</b> · No penalty or copy XP</>:<>{description} · <b className="lime">+{xp} XP per {[1,10].includes(i)?'pair':'correct answer'}</b>
+ {i===10&&<> · No XP loss for misses</>}{i!==10&&i!==5&&i!==24&&<> · <b className="bad">−{xp/2} for a miss</b></>}</>}</p>
  {rules[i].help&&<p>{rules[i].help}</p>}
  <small>Regular games build mastery up to 90%. La Prova unlocks the final 10%.</small>
- {(i===5||i===24)&&<p>One typo is OK. Other misses stay in this round’s transcript and won’t change your word stats or XP.</p>}
+ {(i===5||i===24)&&<p>One typo is OK. Misses help Incubo choose words without lowering accuracy or XP.</p>}
  {board&&<details open className="score-preview"><summary><Trophy size={18}/> Top 5 · {board}</summary><Board {...{i,records}}/></details>}
  <TagMenu {...{tags,selected,set}}/>
  {[[fav,F,'Favorites only'],[weak,W,'Weak words only · practiced, below 60%'],...(reverse?[[rev,R,'Show English first']]:[])].map(([v,f,t])=><label className="check" key={t}><input type="checkbox" checked={v} onChange={()=>f(!v)}/>{t}</label>)}
@@ -63,6 +64,7 @@ function GameClock({i,begin}){
  return <b className={'game-clock '+(i===0&&left<=10?'bad':'lime')}><Timer size={18}/>{i===1?timer(now-begin):left+'s'}</b>
 }
 export function Game(props){
+ if(props.config.i===25)return <Incubo {...props} Board={Board}/>
  return props.config.i===24?<Ossessione {...props}/>:<ArcadeGame {...props}/>
 }
 function ArcadeGame({config,exit,records,all,attempts,onRace}){
@@ -110,6 +112,7 @@ function ArcadeGame({config,exit,records,all,attempts,onRace}){
   const history=all.find(x=>x.id===word.id)?.attempts??word.attempts
   const before=measure(history).level,after=ignored?before:measure([...history,{...a,at}]).level
   if(!ignored)add('attempt',a)
+  else if(i===5)add('attempt',{game,spellingMiss:word.id})
   const entry={...a,before,after,w:word,ignored,skipped,given,typo:ok&&i===5&&clean(given)!==clean(word.it)}
   const next={...s,combo,peak:Math.max(s.peak||0,combo),xp:s.xp+delta,score:score+Number(ok),answer:[...answer,entry],lives:lives-Number(!config.gp&&!ok&&[8,15].includes(i)),...extra}
   if(i===23&&!ok)return finish({...next,reason:'Wrong answer'},at)
@@ -331,7 +334,7 @@ function Ossessione({config,all,records,exit}){
    run.right++
    run.xp+=delta
    add('attempt',{game:games[24],word:w.id,roundId:run.id,combo:run.combo,ok,delta,regular:true,direction:'written'})
-  }else run.again.set(w.id,n+Math.min(5,pool.length))
+  }else {add('attempt',{game:games[24],spellingMiss:w.id});run.again.set(w.id,n+Math.min(5,pool.length))}
   run.log.push({en:w.en,it:w.it,given,ok,skip,delta,typo:ok&&!exact})
   const updated=pool.map(v=>v===w?{...v,pct:v.pct+delta,attempts:[{at:Date.now()}]}:v)
   setId(weakest(updated,run.seen,run.again,n+1).id)

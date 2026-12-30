@@ -26,7 +26,7 @@ function Overview({all,attempts,records,m,range}){
  const streak=streaks(attempts)
  const seconds=r.reduce((sum,x)=>sum+x.seconds,0)
  const time=seconds<60?seconds+'s':(seconds>=3600?Math.floor(seconds/3600)+'h ':'')+Math.floor(seconds%3600/60)+'m'
- const spell=r.filter(v=>['Spell it','Ossessione'].includes(v.game)&&v.scoring===2)
+ const spell=r.filter(v=>['Spell it','Ossessione','Incubo'].includes(v.game)&&v.scoring===2)
  return <>
   <section className="overview-hero">
    <div className="dial" style={{'--pct':mastery+'%'}}><strong>{mastery}%</strong></div>
@@ -43,7 +43,7 @@ function Overview({all,attempts,records,m,range}){
     return <Meter key={key} label={j?'English → Italian':'Italian → English'} n={right(group)} total={group.length}/>
    })}
    <Meter label="Written Italian" n={spell.reduce((n,x)=>n+(x.correct??x.score),0)} total={spell.reduce((n,x)=>n+x.count,0)}/>
-   <small>Directions start with this update. Pair games have no fixed direction. Written accuracy uses completed Spell It and Ossessione rounds, including unscored misses.</small>
+   <small>Directions start with this update. Pair games have no fixed direction. Written accuracy uses completed Spell It, Ossessione and Incubo rounds, including unscored misses.</small>
    </section>
    <section className="card"><h2><Brain/>Retention</h2>
     <div className="retained">{acc(checks)} <small>after a day or more</small></div>
